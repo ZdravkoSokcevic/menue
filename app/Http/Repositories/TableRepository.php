@@ -45,7 +45,7 @@
 		public function generateQRCode(Table $t): bool
 		{
 			$code = \sha1(time());
-			$app_url = config('app.url');
+			$app_url = config('app.api_url');
 			$local_path = '/shorts/'. $code;
 			$url = $app_url  . $local_path;
 			$disk = config('filesystems.default') == 'local' ? 'public' : 's3';

@@ -17,6 +17,7 @@
 		});
 
 		$baseDomain = parse_url(config('app.url'), PHP_URL_HOST);
+		// dd(config('app.url'));
 
 		// API ROUTES
 		Route::domain('app.' . $baseDomain)->group(function() {

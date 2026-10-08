@@ -10,14 +10,18 @@ import LanguageChooser from './components/LanguageChooser.svelte'
 import CartButton from './components/parts/CartButton.svelte';
 import { cart, globalState } from './store.svelte.js'
 import Api from './api.js';
+import { TLanguages } from '@/types/TLanguages';
 
 
 let app;
 
+type NeverType = Record<string, never>;
+
 const loadLanguages = async() => {
-  let languages = await Api.getWeb('languages');
+  let languages = await Api.getWeb('languages', {}, {});
   if(languages && languages.data) {
-    globalState.setLanguages(languages.data);
+    let data: TLanguages = languages.data;
+    globalState.setLanguages(data);
   }
 }
 
@@ -47,7 +51,7 @@ function initSvelteApp() {
   if (menuTarget && !menuTarget.dataset.mounted) {
     // 2. Read and parse the JSON data from the data-items attribute
     const dataElement = document.getElementById('menu-data');
-    const menuItems = JSON.parse(dataElement.textContent);
+    const menuItems = JSON.parse(dataElement!.textContent);
     
     if(dataElement) {
       menuTarget.dataset.mounted = "true";
@@ -88,7 +92,7 @@ function initSvelteApp() {
   const menuDetailsTarget = document.getElementById('menu-details');
   if(menuDetailsTarget && !menuDetailsTarget.dataset.mounted) {
     const dataElement = document.getElementById('menuitem-data');
-    const item = JSON.parse(dataElement.textContent);
+    const item = JSON.parse(dataElement!.textContent);
 
     if(dataElement) {
       menuDetailsTarget.dataset.mounted = "true";
@@ -104,7 +108,7 @@ function initSvelteApp() {
     mount(CartPage, {
       target: cartDetailsTarget,
       // TODO: add company info
-      props: []
+      // props: []
     });
   }
 
@@ -112,7 +116,7 @@ function initSvelteApp() {
   if(orderTarget && !orderTarget.dataset.mounted) {
     mount(Order,  {
       target: orderTarget,
-      props: []
+      // props: []
     });
   }
 

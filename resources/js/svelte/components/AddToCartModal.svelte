@@ -56,8 +56,9 @@
             selectedPortion: selectedPortion,
             extras: extras,
             preferences: preferences,
-            note,
-            total
+            specialOccasion: note,
+            total,
+            cartType: 'menu-item'
         });
 
         quantity = 0;

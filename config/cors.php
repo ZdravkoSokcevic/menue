@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => ['http://menue.com:5173', 'https://menue.com:5173', 'http://app.menue.com', 'http://menue.com'],
 
     'allowed_origins_patterns' => [],
 

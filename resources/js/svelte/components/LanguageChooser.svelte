@@ -1,11 +1,12 @@
-<script>
+<script lang="ts">
+    import type { IAPILanguage, ILanguage, TAPILanguages } from '@/types/TLanguages';
     import { globalState } from '../store.svelte.js';
 
     let { close } = $props();
 
     const languages = globalState.languages;
 
-    function selectLanguage(language) {
+    function selectLanguage(language: IAPILanguage) {
         globalState.setSelectedLanguage(language);
         close();
     }
@@ -41,7 +42,7 @@
                     onclick={() => selectLanguage(lang)}
                     class={`flex items-center gap-3 rounded-xl border px-3 py-2 transition-all hover:scale-[1.02]
                     ${
-                        globalState.selectedLanguage.code === lang.code
+                        globalState.selectedLanguage!.code === lang.code
                             ? 'border-blue-500 bg-blue-50'
                             : 'border-gray-100 bg-white hover:border-blue-300'
                     }`}

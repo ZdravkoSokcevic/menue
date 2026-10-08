@@ -13,11 +13,15 @@
         // console.log(Object.keys(globalState.selectedLanguage).length);
         return Object.keys(globalState.selectedLanguage).length == 0;
     }
-    console.log(globalState.company);
+    const NAV_HEIGHT = '3.5 rem';
 </script>
 <!-- {globalState.company} -->
 
-<nav class="navbar">
+<header
+  class="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white/90 backdrop-blur"
+  style="padding-top: env(safe-area-inset-top)"
+>
+<nav class="mx-auto flex items-center navbar justify-between px-4" style="height: {NAV_HEIGHT}">
     <a href="/shorts/{globalState.code}" {...{'wire:navigate': true }}>
         <img src="/storage/{globalState.company.logo}" alt="{globalState.company.name}" class="logo"/>
     </a>
@@ -47,21 +51,13 @@
             aria-label="Toggle cart"    
         >🛒</button>
         
-        {#if isCartOpen}
-            <Cart closeCart={() => isCartOpen = false}/>
-        {/if}
     </div>
 </nav>
-<div>
-        <button
-            onclick={() => goto.back()}
-            // {...{'wire:navigate': true }}
-            class="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:-translate-x-1 hover:border-gray-300 hover:bg-gray-50 hover:shadow-md active:scale-95"
-        >
-    <p>Current page: {globalState.currentPage}</p>
-    </button>
-
-</div>
+</header>
+{#if isCartOpen}
+    <Cart closeCart={() => isCartOpen = false}/>
+{/if}
+<div aria-hidden="true" style="height: calc({NAV_HEIGHT} + env(safe-area-inset-top))"></div>
 {#if globalState.currentPage != 'home' }
 
     <div>

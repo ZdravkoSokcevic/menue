@@ -24,7 +24,8 @@ export default defineConfig({
                 // WEBSITE STYLES
                 'resources/sass/website/app.scss',
                 'resources/js/app.js', // React admin entry
-                'resources/js/svelte/App.js', // Svelte entry
+                'resources/js/svelte/App.ts', // Svelte entry
+                'resources/js/svelte/functions.ts', // Svelte functions
                 'resources/js/libs/alpine.js',
             ],
             refresh: false,
@@ -75,7 +76,7 @@ export default defineConfig({
             ignored: ['!**/*.js', '!**/*.ts'],
         },
         cors: true,
-        host: 'menue.com',
+        host: '0.0.0.0',
         // host: true, // Tells Vite to listen on all local network addresses
         // // strictPort: true,
         // port: 8080,

@@ -9,14 +9,13 @@
     let companySettings = globalState.company.settings;
 
     const menuItemsAppearance = companySettings.menuItemsAppearance || 'compact';
-    const menuItemsAppearanceGridType = companySettings.menuItemsAppearanceGridType || 'single';
+    const menuItemsAppearanceGridType = companySettings.menuItemsAppearanceGrid	 || 'single';
     // console.log({menuItemsAppearance}, {menuItemsAppearanceGridType})
 
 
     let { menuItems = [] } = $props();
 
     let activeCategory = $state({name: 'All'});
-    console.log(menuItems);
 
     let filteredItems = $derived(
         activeCategory.name === 'All'
@@ -100,7 +99,6 @@
     {/if}
 </div>  
 {#if globalState.cartModalSelectedItem}
-<h1>Test</h1>
     <AddToCartModal
         item={globalState.cartModalSelectedItem}
         type="menu-item"

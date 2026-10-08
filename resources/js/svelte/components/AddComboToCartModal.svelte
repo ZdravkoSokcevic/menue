@@ -1,5 +1,5 @@
-<script>
-    import { getComboName, getDiscountPrice } from '../functions.js';
+<script lang="ts">
+    import { getDiscountPrice } from '../functions';
     import { cart, globalState } from '../store.svelte.js';
     import { fly } from 'svelte/transition';
     
@@ -26,16 +26,16 @@
 
     function addToCart() {
         console.log('### ADD TO CART ###')
-        console.log( {selectedPortion}, {extras});
         console.log('### /// ADD TO CART ###')
-        cart.add({
-            comboItem,
+        cart.addCombo({
+            id: comboItem.id,
+            item: comboItem,
             quantity,
-            selectedPortion: selectedPortion,
             extras: extras,
             preferences: preferences,
-            note,
-            total
+            specialOccasion: note,
+            total: total.toString(),
+            cartType: 'combo-item'
         });
 
         quantity = 0;
@@ -67,7 +67,7 @@
 
     <!-- HEADER -->
     <div class="p-4 border-b flex justify-between items-center">
-        <h2 class="font-bold text-lg">{getComboName(comboItem)}</h2>
+        <h2 class="font-bold text-lg">{globalState.getComboNameTranslated(comboItem)}</h2>
         <button onclick={close}>✕</button>
     </div>
 

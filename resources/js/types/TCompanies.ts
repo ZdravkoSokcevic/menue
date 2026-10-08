@@ -2,6 +2,7 @@ import { AxiosResponse } from "axios";
 import TUser from "./TUser";
 import { ICountry } from "./TCountries";
 import { ILicense } from "./TLicenses";
+import { TCompanySettings } from "./TCompanySettings";
 
 export type TCompany = {
     id?: string;
@@ -22,6 +23,7 @@ export type TCompany = {
     license_id: string | number;
     license?: ILicense;
     street: string;
+    settings: TCompanySettings
 }
 
 export interface CompanyResponseItem {

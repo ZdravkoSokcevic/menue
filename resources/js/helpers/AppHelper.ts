@@ -5,6 +5,7 @@ import TUser from "@/types/TUser";
 import Api from "@/api/api";
 import { ImageDownloadResponse } from "@/types/Media";
 import { ADMIN_ROLE } from "@/types/Roles";
+import { BackgroundOption } from "@/types/TCompanySettings";
 
 class AppHelper
 {
@@ -55,6 +56,19 @@ class AppHelper
         today.setDate(today.getDate() - 1);
         today.setHours(0, 0, 0, 0);
         return today;
+    };
+
+    static backgroundToCss = (bg: BackgroundOption): string => {
+    if (bg.kind === 'cover') {
+        return `url("${bg.src}") center / cover no-repeat`;
+    }
+
+    // here bg is a tile
+    const color = bg.color ?? 'transparent';
+    if (!bg.src) return color;   // plain colour tile
+
+    const size = bg.tileSize > 0 ? `${bg.tileSize}px` : 'auto';
+    return `${color} url("${bg.src}") 0 0 / ${size} repeat`;
     };
 }
 

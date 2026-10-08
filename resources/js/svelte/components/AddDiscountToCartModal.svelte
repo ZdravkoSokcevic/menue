@@ -1,40 +1,43 @@
-<script>
-    import { getDiscountPrice } from '../functions.js';
+<script lang="ts">
+    import type {IExtra, TExtras } from '@/types/Extra';
+    import { getDiscountPrice } from '../functions';
     import { cart, globalState } from '../store.svelte.js';
     import { fly } from 'svelte/transition';
+    import type { IPreference, TPreferences } from '@/types/Preference';
+    import type { IPortionPrice, IPrice } from '@/types/Prices';
 
     // export let close;
     let { type, close, discountItem } = $props();
 
     let quantity = $state(1);
-    let selectedPortion = $state(discountItem.portion);
-    let extras = $state([]);
-    let preferences = $state([]);
-    let note = $state('');
+    let selectedPortion: IPortionPrice = $derived(discountItem.portion);
+    let extras: TExtras = $state([]);
+    let preferences: TPreferences = $state([]);
+    let note: string = $state('');
 
     // Convert everything and adapt
 
 
     // Example data (you'll pass real later)
-    let availableExtras = discountItem.menu.extras || [];
-    let availablePreferences = discountItem.menu.preferences || [];
-    console.log(availableExtras, availablePreferences);
+    let availableExtras = $derived(discountItem.menu?.extras || []);
+    let availablePreferences = $derived(discountItem!.menu?.preferences || []);
 
 
     // we need to calculate prices
     let basePrice = $derived(
-        selectedPortion ? selectedPortion.prices.price : discountItem.portion.prices.price
+        selectedPortion ? (selectedPortion.prices as IPrice).price : discountItem.portion?.prices?.price
     )
 
     let extrasTotal = $derived(
-        extras.reduce((sum, e) => sum + (e && e.prices[0] && e.prices[0].price && !isNaN(e.prices[0].price)) ? e.prices[0].price : 0, 0)
+        // @ts-expect-error
+        extras.reduce((sum: number, e: IExtra) => sum + (e && e.prices![0] && e.prices![0].price && !isNaN(e.prices![0].price)) ? e.prices![0].price : 0, 0)
     )
 
     let total = $derived(
         (basePrice + extrasTotal) * quantity
     )
 
-    function toggleExtra(extra) {
+    function toggleExtra(extra: IExtra) {
         if (extras.includes(extra)) {
             extras = extras.filter(e => e !== extra);
         } else {
@@ -42,7 +45,7 @@
         }
     }
 
-    function togglePreference(preference) {
+    function togglePreference(preference: IPreference) {
         if(preferences.includes(preference)) {
             preferences = preferences.filter(e => e !== preference);
         }else preferences = [...preferences, preference]
@@ -53,13 +56,15 @@
         console.log({discountItem}, {selectedPortion}, {extras});
         console.log('### /// ADD TO CART ###')
         cart.addDiscount({
-            discountItem,
+            id: discountItem.id,
+            item: discountItem,
             quantity,
             selectedPortion: selectedPortion,
             extras: extras,
             preferences: preferences,
-            note,
-            total
+            specialOccasion: note,
+            total: total.toString(),
+            cartType: 'discount-item'
         });
 
         quantity = 0;
@@ -91,7 +96,7 @@
 
     <!-- HEADER -->
     <div class="p-4 border-b flex justify-between items-center">
-        <h2 class="font-bold text-lg">{discountItem.menu.name}</h2>
+        <h2 class="font-bold text-lg">{discountItem.menu?.name}</h2>
         <button onclick={close}>✕</button>
     </div>
 
@@ -108,7 +113,7 @@
                             {true ? 'border-blue-600 bg-blue-50' : 'border-gray-200'}"
                         >
                             <span>{discountItem.portion.name}</span>
-                            <span>${getDiscountPrice(discountItem)}</span>
+                            <span><font class="text-sm text-gray-500 line-through">${discountItem?.portion?.prices?.price}</font> - ${getDiscountPrice(discountItem)}</span>
                         </button>
                 </div>
             </div>
@@ -235,7 +240,7 @@
             type="button"
             class="w-full rounded-2xl bg-blue-600 py-4 font-bold text-white hover:bg-blue-700 active:scale-95 transition"
             onclick={addToCart}
-            disabled={!selectedPortion && portions.length}
+            disabled={!selectedPortion && selectedPortion}
         >
             Add to cart • ${total.toFixed(2)}
         </button>

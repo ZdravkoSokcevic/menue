@@ -21,7 +21,7 @@
     <!-- @yield('nav') -->
 
 
-    @vite(['resources/js/svelte/App.js'])
+    @vite(['resources/js/svelte/App.ts'])
 
 </body>
 </html>

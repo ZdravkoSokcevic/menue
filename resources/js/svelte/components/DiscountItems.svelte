@@ -1,20 +1,22 @@
-<script>
-    import { cart } from '../store.svelte'
-    import { globalState } from '../store.svelte.js';
+<script lang="ts">
+    import { cart, globalState } from '../store.svelte'
     import { getDiscountPrice } from '../functions'
     import AddDiscountToCartModal from './AddDiscountToCartModal.svelte';
+    import type { CartItemType } from '../types/TCart';
 
     const { discountItems } = $props();
     let activeIndex = $state(0);
     
-    function handleScroll(e) {
+    function handleScroll(e: any) {
         const scrollLeft = e.target.scrollLeft;
         const cardWidth = e.target.clientWidth * 0.82; // matching card width ratio
         activeIndex = Math.round(scrollLeft / cardWidth);
     }
 
 
-    console.log(discountItems)
+     let companySettings = $state(globalState.company!.settings);
+     // compact is default
+      const selectedOrderCardButtonStyle = companySettings!.selectedOrderCardButtonStyle || 'plus-button';
 </script>
 <div class="mx-auto max-w-7xl px-4 py-2">
     <div class="mx-auto max-w-2xl">
@@ -48,6 +50,7 @@
                                 </div>
                             </div>
 
+                            {#if selectedOrderCardButtonStyle == 'plus-button'}
                             <!-- Add button, overlaid like menu item card -->
                             <button
                                 type="button"
@@ -62,6 +65,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                                 </svg>
                             </button>
+                            {/if}
                         </div>
 
                         <!-- Details -->
@@ -75,6 +79,20 @@
                             <span class="mt-1 text-base font-extrabold leading-none text-blue-600">
                                 ${getDiscountPrice(item)}
                             </span>
+
+                            {#if selectedOrderCardButtonStyle == 'bottom-button'}
+                                <button 
+                                    type="button"
+                                    aria-label="Add {globalState.getDiscountNameTranslation(item)} to order"
+                                    class="my-2 px-5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                    onclick={(e) => {
+                                        e.preventDefault();
+                                        globalState.setCartDiscountSelectedItem(item);
+                                    }}
+                                >
+                                    Add to order +
+                                </button>
+                            {/if}
                         </div>
                     </a>
                 </div>
@@ -94,8 +112,7 @@
     {/if}
 </div>
 
-{#if globalState.cartDiscountModalSelectedItem}
-<h1>Test</h1>
+{#if globalState.cartDiscountModalSelectedItem && Object.keys(globalState.cartDiscountModalSelectedItem).length > 0 }
     <AddDiscountToCartModal
         discountItem={globalState.cartDiscountModalSelectedItem}
         type="discount-item"

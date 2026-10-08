@@ -37,7 +37,7 @@ export interface ICombo
     time_to: string;
     start_at: string;
     end_at: string;
-    items?: TComboItems;
+    items: TComboItems;
     new?: boolean;
     portion?: IPortionPrice;
 }

@@ -1,6 +1,7 @@
 <script>
     import { cart, globalState } from '../store.svelte.js';
     import Order from "../api/Order.js"
+    import { getDiscountPrice } from '../functions';
 
     // -1 - not ordered
     // 0 - ordered / unprocessed
@@ -14,19 +15,36 @@
         e.stopPropagation();
         let items = cart.items;
         const dataItems = items.map((item) => {
-            // extract extras ids
-            // extract preferences ids
-            let extrasIds = [];
-            let preferencesIds = [];
-            item.extras.map(extra => extrasIds.push(extra.id));
-            item.preferences.map(preference => preferencesIds.push(preference.id));
-            return {
-                menu_id: item.id,
-                portion_id: item.selectedPortion.id,
-                quantity: item.quantity,
-                extras: extrasIds,
-                preferences: preferencesIds,
-                note: item.note,
+            if(item.cartType == 'menu-item') {
+                // extract extras ids
+                // extract preferences ids
+                let extrasIds = [];
+                let preferencesIds = [];
+                item.extras.map(extra => extrasIds.push(extra.id));
+                item.preferences.map(preference => preferencesIds.push(preference.id));
+                return {
+                    menu_id: item.id,
+                    portion_id: item.selectedPortion.id,
+                    quantity: item.quantity,
+                    extras: extrasIds,
+                    preferences: preferencesIds,
+                    note: item.note,
+                }
+            }else if(item.cartType == 'discount-item') {
+                let extrasIds = [];
+                let preferencesIds = [];
+                item.extras.map(extra => extrasIds.push(extra.id));
+                item.preferences.map(preference => preferencesIds.push(preference.id));
+
+            }else if(item.cartType == 'combo-item') {
+                return {
+                    menu_id: item.id,
+                    portion_id: item.selectedPortion.id,
+                    quantity: item.quantity,
+                    extras: extrasIds,
+                    preferences: preferencesIds,
+                    note: item.note,
+                }
             }
         });
         let data = {
@@ -55,23 +73,45 @@
 
         <div class="space-y-6">
 
-            {#each cart.items as item (item.id)}
+            {#each cart.items as item, i(i)}
                 <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
 
                     <div class="flex gap-4">
 
+                        {#if item.cartType != 'combo-item'}
                         <!-- IMAGE -->
                         <img
-                            src="/storage/{item.picture}"
+                            src={cart.getCorrectPicture(item)}
                             class="h-24 w-24 rounded-xl object-cover"
-                            alt={item.name}
+                            alt={cart.getItemNameAndTranslation(item)}
                         />
+                        {/if}
+                        {#if item.cartType == 'combo-item'}
+                            <div class="relative aspect-[4/3] h-24 w-24 bg-gray-200 rounded-xl object-cover">
+                                <div
+                                    class="grid h-full w-full gap-0.5 rounded-xl object-cover"
+                                    style="grid-template-columns: repeat({item.items?.length || 1}, minmax(0, 1fr));"
+                                >
+                                    {#each item.item.items || [] as comboItem, imgIndex}
+                                        <div class="relative h-full w-full overflow-hidden bg-gray-100">
+                                            <img
+                                                src={comboItem.menu?.picture ? `/storage/${comboItem.menu.picture}` : ""}
+                                                alt={comboItem.menu?.name || "Combo item"}
+                                                loading={imgIndex < 2 ? "eager" : "lazy"}
+                                                decoding="async"
+                                                class="h-full w-full object-cover"
+                                            />
+                                        </div>
+                                    {/each}
+                                </div>
+                            </div>
+                        {/if}
 
                         <!-- CONTENT -->
                         <div class="flex-1">
 
                             <div class="flex justify-between">
-                                <h3 class="font-bold text-lg">{item.name}</h3>
+                                <h3 class="font-bold text-lg">{cart.getItemNameAndTranslation(item)}</h3>
 
                                 <button
                                     onclick={() => cart.remove(item.id)}
@@ -116,11 +156,23 @@
                     <div class="mt-4 flex justify-between border-t pt-3">
 
                         <div class="text-sm text-gray-500">
-                            {item.quantity} × ${item.selectedPortion.price}
+                            
+                            {#if item.cartType == 'menu-item'}
+                                    <span>{item.quantity} × {item && item.selectedPortion && item.selectedPortion.prices.price ? item.selectedPortion.prices.price : 0}</span>
+                            {/if}
+
+                            {#if item.cartType == 'discount-item'}
+                                <span>{item.quantity} × ${getDiscountPrice(item)} each</span>
+                            {/if}
                         </div>
 
                         <div class="font-bold">
-                            ${cart.totalSingle(item).toFixed(2)}
+                            <!-- {#if item.cartType == 'menu-item'} -->
+                                ${cart.totalSingle(item).toFixed(2)}
+                            <!-- {/if} -->
+                            <!-- {#if item.cartType == 'discount-item'} -->
+                                <!-- ${cart.totalDiscountSingle(item).toFixed(2)} -->
+                            <!-- {/if} -->
                         </div>
 
                     </div>

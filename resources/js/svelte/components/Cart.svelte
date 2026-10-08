@@ -1,4 +1,5 @@
 <script>
+    import { getDiscountPrice } from '../functions';
     import { cart, globalState } from '../store.svelte.js';
     import { fly, fade } from 'svelte/transition';
 
@@ -26,12 +27,9 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-6 pt-0">
-        {#each cart.items as item (item.id)}
-            <pre>
-                <div class="hidden">{JSON.stringify(item, null, 2)}</div>
-            </pre>
+        {#each cart.items as item, i (i)}
             <div class="pt-6 group mb-4 flex items-center gap-4 border-t border-gray-200">
-                {#if item.type == 'menu-item' || item.type == 'discount-item'}
+                {#if item.cartType == 'menu-item' || item.cartType == 'discount-item'}
                 <img
                     src={cart.getCorrectPicture(item)}
                     alt={cart.getItemNameAndTranslation(item)}
@@ -47,6 +45,7 @@
                             <div class="mt-2 flex flex-wrap gap-2">
                                 <h4 class="truncate font-bold text-gray-900">{cart.getItemNameAndTranslation(item)}</h4>
                                 <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
+                                    <!-- TODO FIX PORTION SIZE -->
                                     Portion: {item.portionSize}
                                 </span>
                                 <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
@@ -74,16 +73,30 @@
                 </button>
             </div>
             <div class="mt-3 flex items-end justify-between">
-                <div class="text-sm text-gray-500">
-                    ${item && item.selectedPortion && item.selectedPortion.prices.price ? item.selectedPortion.prices.price : 0} each
-                </div>
+                {#if item.cartType == 'menu-item'}
+                    <div class="text-sm text-gray-500">
+                        ${item && item.selectedPortion && item.selectedPortion?.prices?.price ? item.selectedPortion?.prices.price : 0} each
+                    </div>
+                {/if}
+
+                {#if item.cartType == 'discount-item'}
+                    <div class="text-sm text-gray-500">
+                            <font class="text-sm text-red-500 line-through">${item && item.selectedPortion && item.selectedPortion?.prices.price ? item.selectedPortion.prices.price : 0}</font>
+                            <font class="text-blue-500">${getDiscountPrice(item)} each</font>
+                    </div>
+                {/if}
 
                 <div class="text-right">
                     <p class="text-sm text-gray-400">
-                        {item.quantity} × ${item.selectedPortion.prices.price}
+                        {item.quantity} × {(item.cartType == 'discount-item') ? getDiscountPrice(item) : item.selectedPortion?.prices.price }
                     </p>
                     <p class="text-base font-extrabold text-gray-900">
-                        ${(item.selectedPortion.prices.price * item.quantity).toFixed(2)}
+                        {#if item.cartType == 'discount-item'}
+                            ${getDiscountPrice(item)}
+                        {/if}
+                        {#if item.cartType == 'menu-item'}
+                            ${(cart.totalSingle(item).toFixed(2))}
+                        {/if}
                     </p>
                 </div>
             </div>
@@ -93,7 +106,7 @@
                     {#each item.extras as extra}
                         <div class="flex items-end justify-between">
                             <div class="text-sm text-gray-500">
-                                ${extra.prices[0].price}
+                                Total extras:
                             </div>
 
                             <div class="text-right">

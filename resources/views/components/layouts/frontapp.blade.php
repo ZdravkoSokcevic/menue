@@ -8,21 +8,24 @@
         'resources/sass/frontapp/tailwind.css',
         'resources/sass/frontapp/app.scss'
     ])
+    <!-- STYLE INJECTION -->
     @yield('styles')
+    @stack('styles')
+    <!-- //STYLE INJECTION -->
     @stack('scripts')
 </head>
 <body>
 
 
     <!-- Navbar content -->
-    <div id="app-navbar" wire:ignore wire:key="svelte-navbar-unique"></div>
+    <div id="app-navbar" wire:ignore wire:key="svelte-navbar-unique" class="mb-15"></div>
     
     <!-- @yield('content') -->
     {{ $slot }}
     <!-- @yield('nav') -->
 
 
-    @vite(['resources/js/svelte/App.js'])
+    @vite(['resources/js/svelte/App.ts'])
 
 </body>
 </html>

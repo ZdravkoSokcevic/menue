@@ -1,9 +1,8 @@
+@php
+    $backgroundCss = \App\Support\AppBackground::css($company->settings['appBackground'] ?? null);
+@endphp
 <div>
     @push('scripts')
-    @vite([
-        'resources/sass/frontapp/home.scss',
-        'resources/sass/frontapp/footer.scss',
-    ])
     <script>
         window.LaravelData = {
             code: "{{ $code }}",
@@ -12,6 +11,21 @@
             type: "{{ @$type }}"
         };
     </script>
+    @endpush
+
+    @push('styles')
+    @vite([
+        'resources/sass/frontapp/home.scss',
+        'resources/sass/frontapp/footer.scss',
+    ])
+    <style>
+        :root {
+            --app-background: {!! $backgroundCss !!}
+        }
+        body {
+            background: var(--app-background);
+        }
+    </style>
     @endpush
 
 

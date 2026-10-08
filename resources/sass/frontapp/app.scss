@@ -4,6 +4,12 @@ html, body {
   margin: 0;
 }
 
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh; /* Takes up 100% of the screen height */
+}
+
 .app-layout {
   display: flex;
   flex-direction: column;
@@ -20,9 +26,11 @@ html, body {
     flex-shrink: 0; /* Prevents footer from shrinking */
   }
 }
+
 /* NAVBAR BASE */
 .navbar {
-    background: #ffffff;
+    // background: #ffffff;
+    background: transparent;
     padding: 12px 20px;
     display: flex;
     justify-content: space-between;

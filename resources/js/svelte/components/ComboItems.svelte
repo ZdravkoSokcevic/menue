@@ -1,18 +1,22 @@
-<script>
+<script lang="ts">
     import { cart } from '../store.svelte'
-    import { globalState } from '../store.svelte.js';
-    import { getComboName, getComboPrice } from '../functions'
+    import { globalState } from '../store.svelte';
+    import { getComboPrice } from '../functions'
     import AddDiscountToCartModal from './AddDiscountToCartModal.svelte';
     import AddComboToCartModal from './AddComboToCartModal.svelte';
 
     const { comboItems } = $props();
     let activeIndex = $state(0);
     
-    function handleScroll(e) {
+    function handleScroll(e: any) {
         const scrollLeft = e.target.scrollLeft;
         const cardWidth = e.target.clientWidth * 0.82; // matching card width ratio
         activeIndex = Math.round(scrollLeft / cardWidth);
     }
+
+     let companySettings = $state(globalState.company?.settings);
+     // compact is default
+      const selectedOrderCardButtonStyle = companySettings?.selectedOrderCardButtonStyle || 'plus-button';
 </script>
 <div class="mx-auto max-w-7xl px-4 py-2">
     <div class="mx-auto max-w-2xl">
@@ -49,6 +53,7 @@
                             {/each}
                         </div>
 
+                        {#if selectedOrderCardButtonStyle == 'plus-button'}
                         <!-- Add button, overlaid like menu item card -->
                         <button
                             type="button"
@@ -63,6 +68,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
                         </button>
+                        {/if}
                     </div>
 
                     <!-- Details -->
@@ -76,6 +82,20 @@
                         <span class="mt-1 text-base font-extrabold leading-none text-blue-600">
                             ${getComboPrice(item)}
                         </span>
+                        {#if selectedOrderCardButtonStyle == 'bottom-button'}
+                            <button
+                                type="button" 
+                                class="my-2 px-5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                aria-label="Add {globalState.getComboNameTranslated(item)} to order"
+                                onclick={(e) => {
+                                    e.preventDefault();
+                                    globalState.setCartComboSelectedItem(item);
+                                }}
+                            >
+                                Add to order +
+                            </button>
+                            
+                        {/if}
                     </div>
                 </a>
             </div>
@@ -95,8 +115,7 @@
     {/if}
 </div>
 
-{#if globalState.cartComboModalSelectedItem}
-<h1>Test</h1>
+{#if globalState.cartComboModalSelectedItem && Object.keys(globalState.cartComboModalSelectedItem).length > 0 }
     <AddComboToCartModal
         comboItem={globalState.cartComboModalSelectedItem}
         type="combo-item"
