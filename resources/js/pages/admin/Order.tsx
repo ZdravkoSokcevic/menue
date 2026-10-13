@@ -237,6 +237,7 @@ class Companies extends React.Component<IProps, IState>
     }
 
     getOrderRow = (order: IOrder) => {
+        // debugger;
         return (
             <>
                 <TableRow onClick={() => this.setSelectedRow(order)} className={(this.state.selectedRow.id == order.id) ? 'bg-primary bg-opacity-10' : ''} key={order.id}>

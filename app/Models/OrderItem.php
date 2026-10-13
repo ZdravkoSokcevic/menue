@@ -10,6 +10,7 @@ class OrderItem extends BaseModel
     public $fillable = [
         'order_id',
         'menu_id',
+        'discount_id',
         'combo_id',
         'portion_id',
         'quantity',

@@ -9,14 +9,17 @@ use Livewire\Component;
 #[Layout('layouts.frontapp')]
 class OrdersPage extends Component
 {
+    public $appSettings;
     public function render(Request $r)
     {
+        $data = [
+            'appSettings'   => config('settings'),
+            'page'          => 'orders'
+        ];
         // dd('here');
         return view('livewire.orders-page')
-            ->layout('layouts.frontapp', [
-                'page' => 'orders'
-            ])
-            ->with([]);
+            ->layout('layouts.frontapp', $data)
+            ->with($data);
     }
 }
 ?>

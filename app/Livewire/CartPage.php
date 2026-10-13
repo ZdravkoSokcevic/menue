@@ -12,6 +12,8 @@ class CartPage extends Component
     public $code;
     public $page;
 
+    public $appSettings;
+
     public function mount(Request $r) {
         // $this->code = $r->code;
         // $this->page = 'cart';
@@ -35,13 +37,15 @@ class CartPage extends Component
             return abort(403);
         // dd('here');
         $data = [
-            'page' => 'cart',
-            'code' => $r->code,
-            'company' => $company
+            'page'          => 'cart',
+            'code'          => $r->code,
+            'company'       => $company,
+            'appSettings'   => config('settings')
         ];
+        // dd($data);
         
         return view('livewire.cart-page')
-            ->layout('layouts.frontapp')
+            ->layout('layouts.frontapp', $data)
             ->with($data);
     }
 }

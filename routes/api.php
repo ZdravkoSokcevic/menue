@@ -26,10 +26,15 @@
 			Route::get('/test_free', function() {
 				dd('Middleware free route');
 			});
-	
+
+			// APP SETTINGS UPDATE
+			Route::post('/settings', '\App\Http\Controllers\AppSettingsController@update');
+			Route::get('/settings', '\App\Http\Controllers\AppSettingsController@all');
+			
 			// ORDERS ROUTES
 			Route::post('/orders/create', '\App\Http\Controllers\OrderController@create');
 			Route::post('/order/edit/:slug', '\App\Http\Controllers\OrderController@edit');
+			Route::get('/orders/status/{slug}', 'App\Http\Controllers\OrderController@checkStatus');
 	
 			Route::post('/companies/create', '\App\Http\Controllers\CompaniesController@create');
 			Route::post('/companies/edit/{id}', [\App\Http\Controllers\CompaniesController::class , 'edit']);

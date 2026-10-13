@@ -24,38 +24,41 @@ class OrderCreateRequest extends FormRequest
         foreach($request['items'] as &$item) {
             $extaIds = [];
             $preferenceIds = [];
-            if(array_key_exists('extras', $item) && is_string($item['extras'])) {
-                // replace here
-                // 2 possible solutions [1,2] fe. or 1,2
-                if(!is_array($item['extras'])) {
-                    $no_brackets_left = str_replace('[', '', $item['extras']);
-                    $arr = str_replace(']', '', $item['extras']);
-                    try {
-                        $extaIds = explode(',', $arr);
-                    }catch(err) {
-
+            // dd($item);
+            if(!is_null($item)) {
+                if(array_key_exists('extras', $item) && is_string($item['extras'])) {
+                    // replace here
+                    // 2 possible solutions [1,2] fe. or 1,2
+                    if(!is_array($item['extras'])) {
+                        $no_brackets_left = str_replace('[', '', $item['extras']);
+                        $arr = str_replace(']', '', $item['extras']);
+                        try {
+                            $extaIds = explode(',', $arr);
+                        }catch(err) {
+    
+                        }
                     }
                 }
-            }
-            // replace new array contains extra ids in items array
-            $item['extras'] = $extaIds;
-
-            if(array_key_exists('preferences', $item) && is_string($item['preferences'])) {
-                // replace here
-                // 2 possible solutions [1,2] fe. or 1,2
-                if(!is_array($item['preferences'])) {
-                    $no_brackets_left = str_replace('[', '', $item['preferences']);
-                    $arr = str_replace(']', '', $item['preferences']);
-                    try {
-                        $preferenceIds = explode(',', $arr);
-                    }catch(err) {
-
+                // replace new array contains extra ids in items array
+                $item['extras'] = $extaIds;
+    
+                if(array_key_exists('preferences', $item) && is_string($item['preferences'])) {
+                    // replace here
+                    // 2 possible solutions [1,2] fe. or 1,2
+                    if(!is_array($item['preferences'])) {
+                        $no_brackets_left = str_replace('[', '', $item['preferences']);
+                        $arr = str_replace(']', '', $item['preferences']);
+                        try {
+                            $preferenceIds = explode(',', $arr);
+                        }catch(err) {
+    
+                        }
                     }
                 }
+    
+                // replace new array contains preference ids in items array
+                $item['preferences'] = $preferenceIds;
             }
-
-            // replace new array contains preference ids in items array
-            $item['preferences'] = $preferenceIds;
         }
 
         $this->replace($request);

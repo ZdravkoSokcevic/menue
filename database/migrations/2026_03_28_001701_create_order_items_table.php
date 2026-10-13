@@ -20,6 +20,12 @@ return new class extends Migration
             $table->bigInteger('menu_id')
                 ->unsigned()
                 ->nullable();
+            $table->bigInteger('discount_id')
+                ->unsigned()
+                ->nullable();
+            $table->bigInteger('combo_id')
+                ->unsigned()
+                ->nullable();
             $table->bigInteger('portion_id')
                 ->unsigned()
                 ->nullable();
@@ -52,6 +58,18 @@ return new class extends Migration
             $table->foreign('menu_id')
                 ->references('id')
                 ->on('menus')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
+
+            $table->foreign('discount_id')
+                ->references('id')
+                ->on('discounts')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
+
+            $table->foreign('combo_id')
+                ->references('id')
+                ->on('combos')
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
 

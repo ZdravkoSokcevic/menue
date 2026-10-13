@@ -8,7 +8,8 @@
             code: "{{ $code }}",
             page: "{{ $page }}",
             company: @json($company),
-            type: "{{ @$type }}"
+            type: "{{ @$type }}",
+            appSettings: @json(config('settings'))
         };
     </script>
     @endpush

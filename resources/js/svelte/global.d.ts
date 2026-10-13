@@ -7,6 +7,7 @@ interface LaravelPayload {
     page: string;
     company: TCompany;
     type: string;
+    appSettings: boolean | string;
 }
 
 declare global {

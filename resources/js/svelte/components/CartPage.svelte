@@ -1,16 +1,63 @@
-<script>
+<script lang="ts">
+    import { onDestroy } from 'svelte';
     import { cart, globalState } from '../store.svelte.js';
     import Order from "../api/Order.js"
     import { getDiscountPrice } from '../functions';
+    import PreparingOrder from './parts/order/PerparingOrder.svelte'
+    import ReceivedOrder from './parts/order/ReceivedOrder.svelte';
+    import ReadyOrder from './parts/order/ReadyOrder.svelte';
+    import CompletedOrder from './parts/order/CompletedOrder.svelte';
+    import type { ICombo } from '@/types/Combo.js';
+    import type { IPrice } from '@/types/Prices.js';
+    import type { IDiscount } from '@/types/Discount.js';
 
     // -1 - not ordered
     // 0 - ordered / unprocessed
     // 1 - ordered / processed
     // 2 - processed / finished
     // 3 - paid
-    $: orderStatus = globalState.currentOrderStatus;
+    let orderStatus = $state(-1);
+    let currentOrder = $state(null)
+    let apiInteval = $state(Math.random());
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let settings = globalState.appSettings;
+    console.log(settings);
+    // $: orderStatus = globalState.currentOrderStatus;
+    // $: orderStatus = 3;
+    // (setTimeout(() => {
+    //     orderStatus = 3;
+    // }), 1000)
 
-    async function createOrder(e) {
+    function applyStatus(raw: unknown) {
+        const status = Number(raw);
+        if (Number.isNaN(status)) return;
+        orderStatus = status;                       // this is what the {#if} blocks read
+        globalState.setCurrentOrderStatus(status);
+    }
+
+    function stopPolling() {
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    }
+    onDestroy(stopPolling);     
+
+    const isTrue = (v: unknown) => v === true || v === 1 || v === '1' || v === 'true';
+
+    async function checkStatus(slug: string) {
+        const response = await Order.checkStatus(slug);
+        if (response?.success) {
+            applyStatus(response.status);
+            if (orderStatus === 3) stopPolling();
+        } else {
+            console.log(response);
+            stopPolling();
+            alert('An error occured');
+        }
+    }
+
+    async function createOrder(e: Event) {
         e.preventDefault();
         e.stopPropagation();
         let items = cart.items;
@@ -18,32 +65,37 @@
             if(item.cartType == 'menu-item') {
                 // extract extras ids
                 // extract preferences ids
-                let extrasIds = [];
-                let preferencesIds = [];
+                let extrasIds: any[] = [];
+                let preferencesIds: any[] = [];
                 item.extras.map(extra => extrasIds.push(extra.id));
                 item.preferences.map(preference => preferencesIds.push(preference.id));
                 return {
                     menu_id: item.id,
-                    portion_id: item.selectedPortion.id,
+                    portion_id: item.selectedPortion!.id,
                     quantity: item.quantity,
                     extras: extrasIds,
                     preferences: preferencesIds,
                     note: item.note,
                 }
             }else if(item.cartType == 'discount-item') {
-                let extrasIds = [];
-                let preferencesIds = [];
+                let extrasIds: any[] = [];
+                let preferencesIds: any[] = [];
                 item.extras.map(extra => extrasIds.push(extra.id));
                 item.preferences.map(preference => preferencesIds.push(preference.id));
+                return {
+                    discount_id: item.id,
+                    portion_id: item.selectedPortion?.id,
+                    extras: extrasIds,
+                    preferences: preferencesIds,
+                    quantity: item.quantity,
+                    note: item.note
+                }
 
             }else if(item.cartType == 'combo-item') {
                 return {
-                    menu_id: item.id,
-                    portion_id: item.selectedPortion.id,
+                    combo_id: item.id,
                     quantity: item.quantity,
-                    extras: extrasIds,
-                    preferences: preferencesIds,
-                    note: item.note,
+                    note: item.note
                 }
             }
         });
@@ -53,15 +105,18 @@
         }
         // debugger;
 
-        let response = await Order.create(data);
-        if(response && response.success && response.data) {
-            alert('Order created');
-            globalState.setCurrentOrderStatus(0);
-            // TODO: Add current order to order history
-            cart.removeAll();
-        }else [
-            alert('There\'s problem creating your order')
-        ]
+        const response = await Order.create(data);
+        if (response?.success && response.data) {
+            currentOrder = response.data;
+            applyStatus(response.data.status ?? 0);     // 0 is a valid status, so use ?? and not a truthy check
+            cart.removeAll();                           // once, not on every poll
+
+            if (isTrue(globalState.appSettings.isWebSocketEnabled)) {
+                // the socket listener must call applyStatus(newStatus)
+            } else {
+                pollTimer = setInterval(() => checkStatus(response.data.slug), 1000);
+            }
+        }
 
     }
 </script>
@@ -69,7 +124,7 @@
 <div class="mx-auto max-w-5xl p-4 md:p-8">
 
     <h1 class="mb-6 text-2xl font-bold">Your Cart</h1>
-    {#if cart.items.length > 0 && orderStatus == -1}
+    {#if cart.items.length > 0}
 
         <div class="space-y-6">
 
@@ -90,9 +145,9 @@
                             <div class="relative aspect-[4/3] h-24 w-24 bg-gray-200 rounded-xl object-cover">
                                 <div
                                     class="grid h-full w-full gap-0.5 rounded-xl object-cover"
-                                    style="grid-template-columns: repeat({item.items?.length || 1}, minmax(0, 1fr));"
+                                    style="grid-template-columns: repeat({(item.item as ICombo).items.length || 1}, minmax(0, 1fr));"
                                 >
-                                    {#each item.item.items || [] as comboItem, imgIndex}
+                                    {#each (item.item as ICombo).items || [] as comboItem, imgIndex}
                                         <div class="relative h-full w-full overflow-hidden bg-gray-100">
                                             <img
                                                 src={comboItem.menu?.picture ? `/storage/${comboItem.menu.picture}` : ""}
@@ -123,7 +178,8 @@
 
                             <div class="mt-2 flex flex-wrap gap-2 text-sm">
                                 <span class="bg-gray-100 px-2 py-1 rounded-full">
-                                    Portion: {item.portionSize}
+                                <!-- TODO: FIX PORTION -->
+                                    <!-- Portion: {item.portionSize} -->
                                 </span>
 
                             <div class="flex items-center gap-2">
@@ -141,7 +197,7 @@
                                         <div class="flex justify-between">
                                             <span>{extra.name}</span>
                                             <span>
-                                                ${(extra.prices[0].price * item.quantity).toFixed(2)}
+                                                ${(extra.prices![0].price * item.quantity).toFixed(2)}
                                             </span>
                                         </div>
                                     {/each}
@@ -158,17 +214,17 @@
                         <div class="text-sm text-gray-500">
                             
                             {#if item.cartType == 'menu-item'}
-                                    <span>{item.quantity} × {item && item.selectedPortion && item.selectedPortion.prices.price ? item.selectedPortion.prices.price : 0}</span>
+                                    <span>{item.quantity} × {item && item.selectedPortion && (item.selectedPortion.prices as IPrice).price ? (item.selectedPortion.prices as IPrice).price : 0}</span>
                             {/if}
 
                             {#if item.cartType == 'discount-item'}
-                                <span>{item.quantity} × ${getDiscountPrice(item)} each</span>
+                                <span>{item.quantity} × ${getDiscountPrice(item.item as IDiscount)} each</span>
                             {/if}
                         </div>
 
                         <div class="font-bold">
                             <!-- {#if item.cartType == 'menu-item'} -->
-                                ${cart.totalSingle(item).toFixed(2)}
+                                ${cart.totalSingle(item.item).toFixed(2)}
                             <!-- {/if} -->
                             <!-- {#if item.cartType == 'discount-item'} -->
                                 <!-- ${cart.totalDiscountSingle(item).toFixed(2)} -->
@@ -200,73 +256,6 @@
             </button>
             {/if}
 
-            {#if orderStatus == 0}
-                <div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-blue-800 shadow-sm">
-                    <p class="text-sm font-semibold uppercase tracking-wide text-blue-500">
-                        Order Received
-                    </p>
-
-                    <h3 class="mt-1 text-lg font-bold">
-                        Your order has been sent successfully.
-                    </h3>
-
-                    <p class="mt-1 text-sm text-blue-700">
-                        We’ve received your order and it will be reviewed shortly.
-                    </p>
-                </div>
-            {/if}
-
-            {#if orderStatus == 1}
-                <!-- STATUS 1 -->
-                <div class="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-amber-800 shadow-sm">
-                    <p class="text-sm font-semibold uppercase tracking-wide text-amber-500">
-                        Preparing Your Order
-                    </p>
-
-                    <h3 class="mt-1 text-lg font-bold">
-                        Your order is being prepared.
-                    </h3>
-
-                    <p class="mt-1 text-sm text-amber-700">
-                        We’ll notify you as soon as everything is ready.
-                    </p>
-                </div>
-            {/if}
-
-            {#if orderStatus == 2}
-                <!-- STATUS 2 -->
-                <div class="rounded-2xl border border-green-100 bg-green-50 p-4 text-green-800 shadow-sm">
-                    <p class="text-sm font-semibold uppercase tracking-wide text-green-500">
-                        Almost Ready
-                    </p>
-
-                    <h3 class="mt-1 text-lg font-bold">
-                        Your order is ready.
-                    </h3>
-
-                    <p class="mt-1 text-sm text-green-700">
-                        It will be served to your table shortly.
-                    </p>
-                </div>
-            {/if}
-
-            {#if orderStatus == 3}
-                <!-- STATUS 3 -->
-                <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4 text-gray-800 shadow-sm">
-                    <p class="text-sm font-semibold uppercase tracking-wide text-gray-500">
-                        Order Completed
-                    </p>
-
-                    <h3 class="mt-1 text-lg font-bold">
-                        Payment completed successfully.
-                    </h3>
-
-                    <p class="mt-1 text-sm text-gray-600">
-                        Thank you for your order. Enjoy your meal!
-                    </p>
-                </div>
-            {/if}
-
         </div>
 
     {:else}
@@ -285,6 +274,30 @@
             </a>
         </div>
 
+    {/if}
+
+    {#if orderStatus == 0}
+        <ReceivedOrder 
+            order={currentOrder}
+        />
+    {/if}
+
+    {#if orderStatus == 1}
+        <PreparingOrder 
+            order={currentOrder}
+        />
+    {/if}
+
+    {#if orderStatus == 2}
+        <ReadyOrder 
+            order={currentOrder}
+        />
+    {/if}
+
+    {#if orderStatus == 3}
+        <CompletedOrder 
+            order={currentOrder}
+        />
     {/if}
 
 </div>

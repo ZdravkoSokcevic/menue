@@ -3,12 +3,12 @@
 @endphp
 <div>
     @push('scripts')
-
         <script>
             window.LaravelData = {
                 code: "{{ $code }}",
                 page: "{{ $page }}",
-                company: @json($company)
+                company: @json($company),
+                appSettings: @json(config('settings'))
             };
         </script>
     @endpush

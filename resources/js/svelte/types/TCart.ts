@@ -18,6 +18,7 @@ export interface ICart
     specialOccasion: string;
     total: string;
     cartType: string;
+    note?: string;
 } 
 
 export type TCart = Array<ICart>;

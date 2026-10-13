@@ -1,5 +1,5 @@
 <script>
-    import { globalState } from "../store.svelte";
+    import { cart, globalState } from "../store.svelte";
     import { getComboPrice, getDiscountPrice } from "../functions"
     import AddToCartModal from "./AddToCartModal.svelte";
     import AddComboToCartModal from "./AddComboToCartModal.svelte";
@@ -82,7 +82,7 @@
         </p>
 
         <!-- ALLERGENS -->
-        {#if item.ingridients && item.ingridients.length}
+        {#if item.ingridients && item.ingridients.length && cart.getAllergenCount(item)}
             <div class="mt-6">
                 <h4 class="mb-2 text-sm font-bold text-gray-500 uppercase tracking-wider">
                     Allergens

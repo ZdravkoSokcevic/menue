@@ -14,6 +14,7 @@ class OrderRepository implements OrderRepositoryInterface
     }
     public function store(Array $data)
     {
+        // dd($data);
         $this->order->fill($data);
         // Should include potential try/catch block
         $this->order->save();

@@ -6,7 +6,7 @@
     import CleanItemCart from './parts/CleanItemCard.svelte';
     import CompactItemCard from './parts/CompactItemCard.svelte';
 
-    let companySettings = globalState.company.settings;
+    let companySettings = globalState.company.settings || {};
 
     const menuItemsAppearance = companySettings.menuItemsAppearance || 'compact';
     const menuItemsAppearanceGridType = companySettings.menuItemsAppearanceGrid	 || 'single';

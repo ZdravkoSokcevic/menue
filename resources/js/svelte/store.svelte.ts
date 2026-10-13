@@ -5,11 +5,15 @@ import { get } from 'svelte/store'
 import { getComboPrice, getDiscountPrice, isCombo, isDiscount, isMenuItem } from './functions';
 import { CartItemType, ICart, TCart } from "@/svelte/types/TCart";
 import { TCompany } from '@/types/TCompanies';
+import { TAppSettings } from '@/types/TAppSettings'
 import { IAPILanguage, ILanguage, TAPILanguages, TLanguages } from '@/types/TLanguages';
 import {TMenu} from '@/types/Menu';
+import {IIngridient} from '@/types/Ingridient';
+import {IAllergen} from '@/types/Allergen';
 import {IDiscount} from '@/types/Discount';
 import {ICombo} from '@/types/Combo';
 import { IPrice } from '@/types/Prices';
+import AppSettings from '@/pages/admin/AppSettings';
 
 interface AppPreferences {
     cart: TCart;
@@ -18,6 +22,7 @@ interface AppPreferences {
     company: TCompany;
     languages?: TAPILanguages;
     selectedLanguage: IAPILanguage;
+    appSettings: TAppSettings;
 }
 
 interface IGlobalState {
@@ -34,6 +39,7 @@ interface IGlobalState {
     isLanguageModalOpened: boolean;
     type: string;
     company?: TCompany;
+    appSettings: TAppSettings;
     setLanguages: Function;
     setCode: Function;
     setCurrentPage: Function;
@@ -51,6 +57,8 @@ interface IGlobalState {
     getComboItemDescriptionTranslation: Function;
     setCartDiscountSelectedItem: Function;
     setCartComboSelectedItem: Function;
+    setAppSettings: Function;
+    setCurrentOrderStatus: Function;
 }
 
 export const appPreferences = persisted<AppPreferences>('preferences', {
@@ -58,6 +66,7 @@ export const appPreferences = persisted<AppPreferences>('preferences', {
     code: '',
     page: '',
     company: {} as TCompany,
+    appSettings: {} as TAppSettings,
     languages: [],
     selectedLanguage: {} as IAPILanguage
 })
@@ -111,6 +120,13 @@ export const addSelectedLanguageToPersisted = (language: IAPILanguage) => {
     }))
 }
 
+export const addAppSettingsToPersisted = (appSettings: TAppSettings) => {
+    appPreferences.update(state => ({
+        ...state,
+        appSettings: appSettings
+    }));
+}
+
 // import { writable } from 'svelte/store';
 // import { browser } from '$app/environment';
 // const cartItems = browser ? localStorage.getItem('cart') || [] : [];
@@ -123,6 +139,7 @@ export const addSelectedLanguageToPersisted = (language: IAPILanguage) => {
 
 export const globalState: IGlobalState = $state({
     code: get(appPreferences).code || '',
+    appSettings: get(appPreferences).appSettings || {} as TAppSettings,
     items: [],
     cartModalSelectedItem: {} as CartItemType,
     cartDiscountModalSelectedItem: {} as CartItemType,
@@ -154,11 +171,15 @@ export const globalState: IGlobalState = $state({
         this.company = company;
         addCompanyToPersisted(company)
     },
+    setAppSettings(appSettings: TAppSettings) {
+        this.appSettings = appSettings;
+        addAppSettingsToPersisted(appSettings);
+    },
     setCurrentOrder(id: string) {
         this.currentOrder = id;
     },
-    setCurrentOrderStatus(status: number) {
-        this.currentOrderStatus = status;
+    setCurrentOrderStatus(status: number | string) {
+        this.currentOrderStatus = status as number;
     },
     setCurrentPage(page: string) {
         // debugger;
@@ -530,5 +551,19 @@ export const cart = $state({
 
     getCorrectPrice(item: ICart) {
 
+    },
+    getAllergenCount(selectedMenuItem: ICart) {
+        let allergensNumber = 0;
+        this.items.map((item) => {
+            const menuItem: TMenu = item.item as TMenu;
+            if(selectedMenuItem.id == item.id) {
+                menuItem.ingridients!.forEach((ingridient: IIngridient) => {
+                    ingridient.allergens!.forEach((allergen: IAllergen) => {
+                        allergensNumber++;
+                    });
+                });
+            }
+        });
+        return allergensNumber;
     }
 })

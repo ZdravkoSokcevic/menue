@@ -41,6 +41,7 @@ import Combos from '@/pages/admin/Combos';
 import Users from '@/pages/admin/Users';
 import Settings from '@/pages/admin/Settings';
 import Rooms from '@/pages/admin/Rooms';
+import AppSettings from '@/pages/admin/AppSettings';
 
 const pageVariants = {
     initial: { opacity: 0, x: "-100vw" },
@@ -141,9 +142,16 @@ const App: React.FC = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/home" element={<Home />} />
                     <Route path="/about" element={ <About nesto="to nesto" /> }></Route>
-                    <Route path="/settings" element= {
+                    <Route path="/company/settings" element= {
                         <ProtectedRoute children={<Settings />}></ProtectedRoute>
                     }/>
+
+                    {/* APP SETTINGS */}
+                    <Route path='/settings' element = {
+                        <ProtectedRoute>
+                            <AppSettings />
+                        </ProtectedRoute>
+                    } />
 
                     {/* ADMIN COMPONENTS */}
                     <Route path="/admin" element = {

@@ -36,6 +36,8 @@ function initSvelteApp() {
     globalState.setCompany(window.LaravelData.company);
     if(window.LaravelData.type)
       globalState.setType(window.LaravelData.type);
+    if(window.LaravelData.appSettings)
+      globalState.setAppSettings(window.LaravelData.appSettings);
   }
 
   // LOAD LANGUAGES

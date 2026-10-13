@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\AppSettings;
 use App\Models\User;
 use App\Services\CompanyContextService;
+use Cache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Schema;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -129,6 +132,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (Schema::hasTable(('app_settings'))) {
+            $settings = Cache::rememberForever('app_settings', function () {
+                return AppSettings::pluck('value', 'key')->toArray(); 
+                });
+                
+                config(['settings' => $settings]);
+            // dd(config('settings'));
+        }
     }
 }

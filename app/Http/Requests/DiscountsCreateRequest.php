@@ -18,7 +18,6 @@ class DiscountsCreateRequest extends FormRequest
         $req = request();
         $user = $req->user();
         $company_id = $user->getActiveCompanyId();
-        $user = $req->user();
         // Admin can create without company_id
         if($user->role === User::ADMIN_ROLE)
             return true;

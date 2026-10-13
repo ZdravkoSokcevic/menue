@@ -42,11 +42,15 @@ class OrderController extends Controller
         $data = $r->only((new Order)->getFillable());
         
         // find Table from QRCodeSlug
-        $table = Code::where('code', $r->input('qrCodeSlug'))->first();
+        $code = Code::where('code', $r->input('qrCodeSlug'))->first();
         
-        $table_id = $table->id;
+        $table_id = $code->table_id;
 
         $data['table_id'] = $table_id;
+
+        // missing table_id? / or room_id,
+        // missing waiter_id processment
+        // missing 
 
         $res = $this->orderRepository->store($data);
         // dd($res instanceof Order);
@@ -106,5 +110,16 @@ class OrderController extends Controller
         if($success)
             return  Response::json(['message' => 'success']);
         else return Response::json([ 'message'=> 'Failed to delete resource' ], 404);    
-    }   
+    }  
+    
+    public function checkStatus($slug)
+    {
+        $order = Order::where('slug', $slug)->first();
+        if($order)
+            return Response::json([
+                'success' => true,
+                'status' => $order->status
+            ]);
+        else return Response::json([ 'status' => null ]);
+    }
 }

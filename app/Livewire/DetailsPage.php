@@ -17,6 +17,8 @@ class DetailsPage extends Component
 
     public $company;
 
+    public $appSettings;
+
     public $page;
 
     // Type references to either: menu, discount or combo
@@ -86,11 +88,12 @@ class DetailsPage extends Component
             $view = 'livewire.details-page';
 
         $data = [
-            'code'      => $r->code,
-            'item'      => $this->item,
-            'page'      => $this->page,
-            'company'   => $this->company,
-            'type'      => $this->type
+            'code'          => $r->code,
+            'item'          => $this->item,
+            'page'          => $this->page,
+            'company'       => $this->company,
+            'type'          => $this->type,
+            'appSettings'   => config('settings')
         ];
 
         // dd($data);

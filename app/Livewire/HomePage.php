@@ -25,6 +25,8 @@ class HomePage extends Component
 
     public $code;
 
+    public $appSettings;
+
     public function mount($code)
     {
         $r = request();
@@ -111,14 +113,15 @@ class HomePage extends Component
 
         // dd($discounts);
         $dataForLayout = [
-            'company' => $company,
-            'menuItems' => $menu,
-            'comboItems' => $combos,
+            'company'       => $company,
+            'menuItems'     => $menu,
+            'comboItems'    => $combos,
             'discountItems' => $allDiscounts,
-            'creator' => $creator,
-            'table' => $record->table ? $tableOrRoom : null,
-            'room' => $record->room ? $tableOrRoom : null,
-            'code' => $code
+            'creator'       => $creator,
+            'table'         => $record->table ? $tableOrRoom : null,
+            'room'          => $record->room ? $tableOrRoom : null,
+            'code'          => $code,
+            'appSettings'   => config('settings')
         ];
 
         $this->code = $code;

@@ -248,6 +248,11 @@ class Navigation extends React.Component<IProps, IState>
             : false;   
     }
 
+    isAllowedToRenderAppSettings = (): boolean => {
+        const userSettings = this.props.userSettings;
+        return userSettings.isLoggedIn && userSettings.user.role === ADMIN_ROLE;
+    }
+
     renderCompanySidebarInfo = (): ReactNode => {
         const company = Store.getState().app.defaultCompany;
         return (
@@ -293,7 +298,7 @@ class Navigation extends React.Component<IProps, IState>
         // debugger;
         const defaultCompany = Store.getState().app.defaultCompany;
         return (
-            <div id="sidebar" className={`sidebar px-2 py-3 d-flex flex-column h-100 p-3 ${this.props.location?.pathname == '/login' ? 'd-none' : ''}` } key={this.state.refreshKey}>
+            <div id="sidebar" className={`sidebar px-2 py-1 d-flex flex-column h-100 p-3 ${this.props.location?.pathname == '/login' ? 'd-none' : ''}` } key={this.state.refreshKey}>
                 {defaultCompany.id == '' && <div className="text-center"><h4 className="fw-bold mb-4">Admin Panel</h4></div>}
                 {defaultCompany.id && this.renderCompanySidebarInfo()}
                 {/* TOP CONTENT */}
@@ -429,12 +434,22 @@ class Navigation extends React.Component<IProps, IState>
 
                     {/* SETTINGS */}
                     <Link 
-                        className={this.props.location?.pathname === '/settings' ? 'nav-link active': 'nav-link' } 
-                        to="/settings" 
+                        className={this.props.location?.pathname === '/company/settings' ? 'nav-link active': 'nav-link' } 
+                        to="/company/settings" 
                         viewTransition
                     >
                         <MdSettings /> Settings
                     </Link>
+
+                    {/* APP SETTINGS */}
+                    {this.isAllowedToRenderAppSettings() && 
+                    <Link 
+                        className={this.props.location?.pathname === '/settings' ? 'nav-link active': 'nav-link' } 
+                        to="/settings" 
+                        viewTransition
+                    >
+                        <MdSettings /> App Settings
+                    </Link>}
                 </div>
 
                 <div className="mt-auto">
