@@ -21,6 +21,7 @@ import { ICurrency, TCurrencies } from "@/types/TCurrencies";
 import { ICountry, TCountries } from "@/types/TCountries";
 import { showToast } from "@/helpers/Toast";
 import { toast } from "react-toastify";
+import { TCompanySettings } from "@/types/TCompanySettings";
 
 interface IProps {
     // can be page or modal
@@ -723,7 +724,8 @@ class EditCompany extends React.Component<IProps, IState>
             language_id: event.language_id,
             license_id: event.license_id,
             website: event.website,
-            description: event.description
+            description: event.description,
+            settings: {} as TCompanySettings
         }
         // debugger;
         if(event.loog != null && typeof event.logo != undefined && typeof (event.logo.name) == 'string')

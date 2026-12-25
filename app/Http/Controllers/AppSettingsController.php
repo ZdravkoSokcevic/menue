@@ -27,9 +27,15 @@ class AppSettingsController extends Controller
     public function all(Request $r)
     {
         $user = auth('sanctum')->user();
-        if(!$user->isAdminOrDemo())
+        if($user && !$user->isAdminOrDemo())
             return [];
 
         return Response::json(['settings' => config('settings')]);
     }
+
+    public function updateAdminPanelLanguage(Request $r)
+    {
+        
+    }
+
 }

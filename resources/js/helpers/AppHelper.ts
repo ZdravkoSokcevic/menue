@@ -4,7 +4,7 @@ import Storage from "./Storage";
 import TUser from "@/types/TUser";
 import Api from "@/api/api";
 import { ImageDownloadResponse } from "@/types/Media";
-import { ADMIN_ROLE } from "@/types/Roles";
+import { ADMIN_ROLE, AGENT_ROLE } from "@/types/Roles";
 import { BackgroundOption } from "@/types/TCompanySettings";
 
 class AppHelper
@@ -16,6 +16,23 @@ class AppHelper
         const isLoggedIn: boolean = userSettings.isLoggedIn;
         return isLoggedIn &&
             user.role === ADMIN_ROLE
+    }
+
+    static isAdminOrAgent(): boolean
+    {
+        const userSettings = Store.getState().user;
+        const user: TUser = userSettings.user;
+        const isLoggedIn: boolean = userSettings.isLoggedIn;
+        return isLoggedIn &&
+            (
+                user.role === ADMIN_ROLE ||
+                user.role === AGENT_ROLE
+            );
+    }
+
+    static getActiveCompanyId(): string | undefined
+    {
+        return Store.getState().app.defaultCompany?.id;
     }
 
     static async downloadImage(imageSrc: string): Promise<ImageDownloadResponse>

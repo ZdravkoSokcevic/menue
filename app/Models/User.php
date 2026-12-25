@@ -35,6 +35,8 @@ class User extends Authenticatable
         'role',
         'company_id',
         'password',
+        // Language id is used for admin panel translations
+        'language_id',
     ];
 
     /**
@@ -127,5 +129,16 @@ class User extends Authenticatable
 
         // Normal users and Company Admins will ALWAYS hit this line, returning their absolute assigned company
         return $this->company_id; 
+    }
+
+    public function getDefaultLanguage(): string
+    {
+        $company_id = $this->getActiveCompanyId();
+        $company = Company::find($company_id);
+        $lang = Language::find($this->language_id);
+        
+        $comp_code = (isset($company)) ? $company->language->code : 'eng';
+        // dd($lang_id, $comp_code);
+        return isset($lang) ? $lang->code : $comp_code;
     }
 }

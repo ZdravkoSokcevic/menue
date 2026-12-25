@@ -22,6 +22,10 @@ return new class extends Migration
             $table->string('password');
             $table->enum('role', ['superadmin', 'admin', 'agent', 'user', 'demo']);
             $table->bigInteger('company_id')->unsigned()->nullable();
+            $table->bigInteger('language_id')
+                ->unsigned()
+                ->nullable()
+                ->index();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -40,6 +44,14 @@ return new class extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
         });
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->foreign('language_id')
+                ->references('id')
+                ->on('languages')
+                ->onUpdate('cascade')
+                ->onDelete('set null');
+        });
     }
 
     /**
@@ -47,6 +59,9 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropForeign('language_id'); 
+        });
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');

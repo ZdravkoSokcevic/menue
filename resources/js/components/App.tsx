@@ -29,9 +29,8 @@ import { DotLoader } from "react-spinners"
 import ReactModal from 'react-modal';
 import { motion, AnimatePresence } from "framer-motion";
 import { Outlet } from 'react-router-dom';
-import Navigation from '@/pages/admin/Navigation';
 import Tables from '@/pages/admin/Tables';
-import { disableLoading } from '@/reducers/appSlice';
+import { disableLoading, setIsWebSocketEnabled, setTranslations } from '@/reducers/appSlice';
 import Allergens from '@/pages/admin/Allergens';
 import Ingridients from '@/pages/admin/Ingridients';
 import Extras from '@/pages/admin/Extras';
@@ -42,6 +41,14 @@ import Users from '@/pages/admin/Users';
 import Settings from '@/pages/admin/Settings';
 import Rooms from '@/pages/admin/Rooms';
 import AppSettings from '@/pages/admin/AppSettings';
+import SettingsAPI from '@/api/SettingsAPI';
+import Sidebar from '@/pages/admin/Sidebar';
+import TopBar from '@/pages/admin/TopBar';
+import Translations from '@/pages/admin/Translations';
+import TranslationsTable from '@/pages/admin/TranslationsTable';
+import TranslationsAPI from '@/api/TranslationsAPI';
+import { IServerTranslation, TServerTranslations, TTranslations } from '@/types/Translations';
+import { loadTranslations } from '@/helpers/Translate';
 
 const pageVariants = {
     initial: { opacity: 0, x: "-100vw" },
@@ -79,12 +86,19 @@ const App: React.FC = () => {
         // // debugger;
         getLoggedIn()
         loadStorageIntoStore();
+        loadTranslations();
         if(location.pathname == '/login' ||( user == null ))
             setShowNavigation(false);
     }, [1]);
 
-    useEffect(() => {
+    async function configAppSettings () {
+        const settings = await SettingsAPI.getAppSettings();
+        if(settings && settings.success)
+            Store.dispatch(setIsWebSocketEnabled(settings.settings?.isWebSocketEnabled));
+    }
 
+    useEffect(() => {
+        configAppSettings();
     }, [(Store.getState() as RootState).app.animationRefreshKey]);
 
     // Potential issue, this isn't loading first
@@ -119,127 +133,137 @@ const App: React.FC = () => {
                     </React.Fragment>
                 }
                 <div className="admin-nav-c">
-                <Navigation />
+                    <Sidebar />
 
-                {/* <AnimatePresence mode="Wait"> */}
-                <motion.div 
-                    key={location.pathname}
-                    // initial="initial"
-                    // animate="animate"
-                    // exit="exit"
-                    // variants={pageVariants}
-                    // transition={pageTransition}
-                    className={`motion-div ${location.pathname.replace('/', '')}`}
+                    <div className="admin-main">
+                        <TopBar />
+                    </div>
 
-                    variants={variants}
-                    initial="hidden"
-                    animate="enter"
-                    exit="exit"
-                    transition={{ type: 'linear', duration: 0.3 }}
-                >
-            
-                <Routes location={location}>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/home" element={<Home />} />
-                    <Route path="/about" element={ <About nesto="to nesto" /> }></Route>
-                    <Route path="/company/settings" element= {
-                        <ProtectedRoute children={<Settings />}></ProtectedRoute>
-                    }/>
+                    {/* <AnimatePresence mode="Wait"> */}
+                    <motion.div 
+                        key={location.pathname}
+                        // initial="initial"
+                        // animate="animate"
+                        // exit="exit"
+                        // variants={pageVariants}
+                        // transition={pageTransition}
+                        className={`motion-div ${location.pathname.replace('/', '')}`}
 
-                    {/* APP SETTINGS */}
-                    <Route path='/settings' element = {
-                        <ProtectedRoute>
-                            <AppSettings />
-                        </ProtectedRoute>
-                    } />
+                        variants={variants}
+                        initial="hidden"
+                        animate="enter"
+                        exit="exit"
+                        transition={{ type: 'linear', duration: 0.3 }}
+                    >
+                
+                    <Routes location={location}>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/home" element={<Home />} />
+                        <Route path="/about" element={ <About nesto="to nesto" /> }></Route>
+                        <Route path="/company/settings" element= {
+                            <ProtectedRoute children={<Settings />}></ProtectedRoute>
+                        }/>
 
-                    {/* ADMIN COMPONENTS */}
-                    <Route path="/admin" element = {
-                        <ProtectedRoute children={<Admin />} />
-                    } />
+                        {/* APP SETTINGS */}
+                        <Route path='/settings' element = {
+                            <ProtectedRoute>
+                                <AppSettings />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/menu" element = {
-                        <ProtectedRoute>
-                            <Menu />
-                        </ProtectedRoute>
-                    } />
+                        {/* ADMIN COMPONENTS */}
+                        <Route path="/admin" element = {
+                            <ProtectedRoute children={<Admin />} />
+                        } />
 
-                    <Route path="/categories" element = {
-                        <ProtectedRoute>
-                            <Categories />
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/menu" element = {
+                            <ProtectedRoute>
+                                <Menu />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/companies" element = {
-                        <ProtectedRoute children={<Companies />} />
-                    } />
+                        <Route path="/categories" element = {
+                            <ProtectedRoute>
+                                <Categories />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/users" element = {
-                        <ProtectedRoute children={<Users />} />
-                    } />
+                        <Route path="/companies" element = {
+                            <ProtectedRoute children={<Companies />} />
+                        } />
 
-                    <Route path='/tables' element = {
-                        <ProtectedRoute children={<Tables />} />
-                    } />
+                        <Route path="/users" element = {
+                            <ProtectedRoute children={<Users />} />
+                        } />
 
-                    <Route path='/rooms' element = {
-                        <ProtectedRoute children={<Rooms />} />
-                    } />
+                        <Route path='/tables' element = {
+                            <ProtectedRoute children={<Tables />} />
+                        } />
 
-                    <Route path='/allergens' element = {
-                        <ProtectedRoute>
-                            <Allergens />
-                        </ProtectedRoute>
-                    }/>
+                        <Route path='/rooms' element = {
+                            <ProtectedRoute children={<Rooms />} />
+                        } />
 
-                    <Route path='/ingridients' element = {
-                        <ProtectedRoute>
-                            <Ingridients />
-                        </ProtectedRoute>
-                    } />
+                        <Route path='/allergens' element = {
+                            <ProtectedRoute>
+                                <Allergens />
+                            </ProtectedRoute>
+                        }/>
 
-                    <Route path='/extras' element = {
-                        <ProtectedRoute>
-                            <Extras />
-                        </ProtectedRoute>
-                    } />
+                        <Route path='/ingridients' element = {
+                            <ProtectedRoute>
+                                <Ingridients />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path='/preferences' element = {
-                        <ProtectedRoute>
-                            <Preferences />
-                        </ProtectedRoute>
-                    } />
-                    <Route path='/orders' element = {
-                        <ProtectedRoute>
-                            <Order />
-                        </ProtectedRoute>
-                    } />
+                        <Route path='/extras' element = {
+                            <ProtectedRoute>
+                                <Extras />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/discounts" element={
-                        <ProtectedRoute>
-                            <Discounts />
-                        </ProtectedRoute>
-                    } />
+                        <Route path='/preferences' element = {
+                            <ProtectedRoute>
+                                <Preferences />
+                            </ProtectedRoute>
+                        } />
+                        <Route path='/orders' element = {
+                            <ProtectedRoute>
+                                <Order />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/combos" element={
-                        <ProtectedRoute>
-                            <Combos />
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/discounts" element={
+                            <ProtectedRoute>
+                                <Discounts />
+                            </ProtectedRoute>
+                        } />
 
-                    {/*<Route path="/admin" element = {
-                        <Admin />
-                    } /> */}
+                        <Route path="/combos" element={
+                            <ProtectedRoute>
+                                <Combos />
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/login" element= {
-                        <Login />
-                    }/>
-                    {/* <PrivateRoute path="/about" element={<About />} /> */}
-                    {/* <Route path="/administrator" element={} */}
-                </Routes>
-                <Outlet />
-                </motion.div>
-                {/* </AnimatePresence> */}
+                        {/*<Route path="/admin" element = {
+                            <Admin />
+                        } /> */}
+
+                        <Route path="/login" element= {
+                            <Login />
+                        }/>
+
+                        <Route path="/translations" element={
+                            <ProtectedRoute>
+                                <Translations />
+                            </ProtectedRoute>
+                        }/>
+                        {/* <PrivateRoute path="/about" element={<About />} /> */}
+                        {/* <Route path="/administrator" element={} */}
+                    </Routes>
+                    <Outlet />
+                    </motion.div>
+                    {/* </AnimatePresence> */}
                 </div>
                 <ToastContainer 
                     className={'toast-container'}

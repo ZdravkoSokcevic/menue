@@ -49,6 +49,9 @@ class MenuController extends Controller
     {
         $user = $r->user();
         $data = $r->only((new Menu)->getFillable());
+
+        $companyId = $user->getActiveCompanyId();
+        $data['company_id'] = $companyId;
         // 1. Insert menu image and return picture path
         // 2. Replace data image path
         $picture_path = '';

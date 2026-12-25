@@ -1,10 +1,12 @@
 <?php
 namespace App\Http\Repositories;
 
+use App\Events\OrderStatusUpdated;
 use App\Models\Order;
 use Illuminate\Database\Eloquent\Collection;
 use App\Interfaces\OrderRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Log;
 class OrderRepository implements OrderRepositoryInterface
 {
     private Order $order;
@@ -62,8 +64,21 @@ class OrderRepository implements OrderRepositoryInterface
     public function edit($id, $data): Order|bool
     {
         $row = $this->order->find($id);
-        if($row && $row->update($data))
+        $old_row_status = $row->status;
+        $settings = config('settings');
+        Log::info(json_encode([
+            'status_old' => $row->status,
+            'status_new' => $data['status'],
+            'diff' => $row->status != $data['status'] 
+        ]));
+        if($row && $row->update($data)) {
+            if($old_row_status != $data['status'] && $settings['isWebSocketEnabled'] == true) {
+                Log::info('Sending new order updated event: ');
+                // OrderStatusUpdated::dispatch($row->slug, (int) $row['status']);
+                event(new OrderStatusUpdated($row->slug, (int) $row->status));
+            }
             return $row;
+        }
         return false;
     }
 

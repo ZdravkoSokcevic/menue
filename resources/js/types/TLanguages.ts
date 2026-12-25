@@ -8,6 +8,7 @@ export interface ILanguage
 
 export interface IAPILanguage 
 {
+    id?: string;
     country_id?: string;
     mandatory?: boolean;
     frequent?: boolean;

@@ -24,12 +24,7 @@ const ModalOrPage: React.FC<IProps> = ({ children, isOpen, closeModal, page, typ
                 style={{ }}
                 contentLabel={`${type}`}
             >
-                {/* <div className="form-page"> */}
-                    {/* <h2>Create </h2> */}
-                    {/* <button className="close-btn main-btn" onClick={() => closeModal()}>x</button> */}
-                    {/* <br /> */}
                     {children}
-                {/* </div> */}
             </Modal>
         )
     }

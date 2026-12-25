@@ -62,6 +62,21 @@ class UsersAPI extends Api
             return Promise.resolve({ success: false, data: {}, reason: (err as Error).cause });
         }
     }
+
+    static async setPrefferedLanguage(lang_id: string)
+    {
+        let reqData: any = {
+            language_id: lang_id,
+            id: Store.getState().user.user?.id
+        };
+        try {
+            const success: AxiosResponse<UserResponseItem> = await this.post(`/api/users/edit/${reqData.id}`, reqData, {}, true);
+            if(success)
+                return Promise.resolve({ success:true, data: success.data });
+        }catch(err) {
+            return Promise.resolve({ success:false, data: {}, reason: (err as Error).cause })
+        }
+    }
 }
 
 export default UsersAPI;

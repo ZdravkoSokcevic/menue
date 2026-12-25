@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react";
 import { Table, TableBody, TableRow, TableHead, TableContainer, TableCell } from "@mui/material";
-import Navigation from "../admin/Navigation";
+import Navigation from "./Sidebar";
 import { CiCirclePlus } from "react-icons/ci"
 import { IoEye } from "react-icons/io5";
 import { HiMiniPencilSquare } from "react-icons/hi2";
@@ -17,7 +17,7 @@ import Edit from "@/components/Edit";
 import Delete from "@/components/Delete";
 import MenuTranslation from "@/components/menu/MenuTranslation";
 import Translations from "@/components/Translations";
-import CreateDiscount from "@/components/ciscount/CreateDiscount";
+import CreateDiscount from "@/components/discount/CreateDiscount";
 import { IDiscount, TDiscounts } from "@/types/Discount";
 import DiscountsAPI from "@/api/DiscountsAPI";
 import { showToast } from "@/helpers/Toast";

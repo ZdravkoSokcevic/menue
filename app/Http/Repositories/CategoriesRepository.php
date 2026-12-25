@@ -20,7 +20,7 @@ class CategoriesRepository implements CategoriesRepositoryInterface
         $isAdmin = $user->isAdmin();
         // allow admin and demo users to see every company list
         $isNotAdmin = $user->isNotAdminOrDemo();
-        $q = Category::with('translations', 'translations.language', 'translations.language.countries');
+        $q = Category::with('translations', 'translations.language', 'translations.language.countries', 'menus');
         if($isNotAdmin)
             $q->where('company_id', $user->getActiveCompanyId());
         else if ($user->getActiveCompanyId())

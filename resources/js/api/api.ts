@@ -8,6 +8,7 @@ import { IGetResult } from "@/types/Storage";
 import { toast } from 'react-toastify';
 import { Store } from "@/reducers/Store";
 import { redirect, useNavigate } from "react-router-dom";
+import { showToast } from "@/helpers/Toast";
 // import { ServerResponse } from "../types/ServerResponse"
 
 // const navigate = useNavigate();
@@ -15,9 +16,9 @@ import { redirect, useNavigate } from "react-router-dom";
 AxiosApiInstance.interceptors.request.use(
     async config => {
         const tokenObj: string = await Store.getState().user.token as string;
-        console.log('### REQUEST TOKEN ###');
-        console.log(tokenObj);
-        console.log('### ///REQUEST TOKEN ###');
+        // console.log('### REQUEST TOKeEN ###');
+        // console.log(tokenObj);
+        // console.log('### ///REQUEST TOKEN ###');
         // console.log('### TOKEN OBJECT API MIDDLEWARE ###')
         // console.log(tokenObj);
         // console.log('////### TOKEN OBJECT API MIDDLEWARE ###')
@@ -42,12 +43,16 @@ AxiosApiInstance.interceptors.response.use((response: AxiosResponse<any, any>) =
     return response;
 }, (error: AxiosError) => {
     if(error.response && error.response.status === 401) {
-        console.error('Unauthorized');
-        toast('Unauthorized');
+
         // not working here
         // navigate('/admin');
         // ('/login');
-        window.location.href = "/login";
+        // console.log(window.location.pathname);
+        if(window.location.pathname != '/login') {
+            console.error('Unauthorized');
+            showToast.warning('Unauthorized');            
+            window.location.href = "/login";
+        }
     }else if(error.response && error.response.status === 422) {
         const errors: {errors: Record<string, string[]>} = error.response.data as {errors: Record<string, string[]>};
         const Err: Record<string, string[]> = errors.errors;

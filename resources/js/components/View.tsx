@@ -27,6 +27,8 @@ import TUser from "@/types/TUser";
 import ViewUser from "./users/View";
 import ViewRoom from "./rooms/ViewRoom";
 import { IRoom } from "@/types/TRooms";
+import { MenuDetailsView } from "./menu/MenuDetailsView";
+import ViewDiscount from "./discount/ViewDiscount";
 
 interface IProps {
     isOpen?: boolean;
@@ -74,10 +76,15 @@ class View extends React.Component<IProps & WithRouterProps, IState>
                     page={this.props.type}
                 >
                     <div className="view-page">
-                        {this.props.type == 'menu' && 
+                        {/* {this.props.type == 'menu' && 
                             <ViewMenu 
                                 currentItem={this.props.currentItem as TMenu} 
                                 closeModal={this.props.closeModal as Function}
+                            />} */}
+                        {this.props.type == 'menu' && 
+                            <MenuDetailsView 
+                                currentItem={this.props.currentItem as TMenu} 
+                                // closeModal={this.props.closeModal as Function}
                             />}
                         {this.props.type == 'category' && 
                             <ViewCategory 
@@ -119,8 +126,8 @@ class View extends React.Component<IProps & WithRouterProps, IState>
                             <ViewOrder 
                                 currentItem={this.props.currentItem as IOrder} 
                             />}
-                        {/* {this.props.type == 'discount' 
-                        && <ViewDiscount currentItem={this.props.currentItem as IDiscount} closeModal={this.props.closeModal as Function} />} */}
+                        {this.props.type == 'discount' 
+                        && <ViewDiscount currentItem={this.props.currentItem as IDiscount} closeModal={this.props.closeModal as Function} />}
                         {this.props.type == 'combo' && 
                             <ViewCombo 
                                 currentItem={this.props.currentItem as ICombo} 

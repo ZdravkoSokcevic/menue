@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react";
 import { connect } from "react-redux";
-import Navigation from "../admin/Navigation";
+import Navigation from "./Sidebar";
 import TUser from "@/types/TUser";
 import { IoArrowRedoCircle } from "react-icons/io5";
 import { CiEdit } from "react-icons/ci";
@@ -38,6 +38,8 @@ import "react-time-ago/locale/en"
 import ReactTimeAgo from "react-time-ago"
 import { ADMIN_ROLE } from "@/types/Roles";
 import { showToast } from "@/helpers/Toast";
+import SettingsAPI from "@/api/SettingsAPI";
+import { getPrivateEcho, leavePrivateChannel, whenTokenReady } from "@/private-echo";
 
 interface IProps {
     animationRefreshKey?: number
@@ -83,10 +85,12 @@ class Companies extends React.Component<IProps, IState>
 
     // PREVENTION LOADING ADMIN PAGE WHEN LOGGED IN
     componentDidMount(): void {
+        
         // TODO: Init loading not working
         this.setState({ loading: true });
         this.loadAndFilterOrders();
         this.getLoggedIn();
+        this.addNewOrderListener();
     }
 
     componentWillUnmount(): void {
@@ -94,6 +98,8 @@ class Companies extends React.Component<IProps, IState>
         // clear periodical api call
         // clearInterval(this.state.apiCallInterval);
         // console.log('Interval cleared');
+        if(Store.getState().app.settings.isWebSocketEnabled)
+            this.leaveNewOrderSocketListener();
     }
 
     // componentWillReceiveProps(nextProps: Readonly<IProps>, nextContext: any): void {
@@ -124,6 +130,38 @@ class Companies extends React.Component<IProps, IState>
                 }
             })();
         }
+    }
+
+    leaveNewOrderSocketListener = async () => {
+        const companyId = Store.getState().app.defaultCompany?.id;
+        leavePrivateChannel(`new_order.${companyId}`);
+    }
+
+    listenOrderUpdateWss = async() => {
+        const companyId = Store.getState().app.defaultCompany?.id;
+        // if(this.listening) return;
+        // await whenTokenReady(); 
+        const wsInstance = await getPrivateEcho();
+        wsInstance.private(`new_order.${companyId}`)
+            .listen('.order.added', (e: {
+                order: IOrder
+            }) => {
+                // console.log('#### Broadcast data: ####');
+                // console.log(e.order);
+                // console.log('#### /// Broadcast data: ####');
+                this.addNewOrderItem(e.order);
+            })
+        // console.log('WSS Socket listening');
+        // debugger;
+    }
+
+    addNewOrderListener = async() => {
+        const settings = await SettingsAPI.getAppSettings();
+        if(settings && settings.success && (settings.settings?.isWebSocketEnabled == 'true')) {
+            this.listenOrderUpdateWss();
+        }else {
+
+            }
     }
 
     render() {
@@ -237,10 +275,18 @@ class Companies extends React.Component<IProps, IState>
     }
 
     getOrderRow = (order: IOrder) => {
-        // debugger;
+
+                    // onClick={() => this.setSelectedRow(order)} 
+                    //         // debugger;
         return (
             <>
-                <TableRow onClick={() => this.setSelectedRow(order)} className={(this.state.selectedRow.id == order.id) ? 'bg-primary bg-opacity-10' : ''} key={order.id}>
+                <TableRow 
+                    // DISABLED SET SELECTED ROW
+
+                    onClick={() => this.onViewClicked(order)}
+                    className={(this.state.selectedRow.id == order.id) ? 'bg-primary bg-opacity-10' : ''} 
+                    key={order.id}
+                >
                     <TableCell>
                         {this.getStatusBadge(parseInt(order.status))}
                     </TableCell>
@@ -298,7 +344,8 @@ class Companies extends React.Component<IProps, IState>
                     }
                     </TableCell>
                 </TableRow>
-                {order.id == this.state.selectedRow.id && <TableRow>
+                {/* MOVED THIS FUNCTIONALITY TO A MODAL */}
+                {false && order.id == this.state.selectedRow.id && <TableRow>
                         <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
                         <Collapse in={order.id == this.state.selectedRow.id} timeout="auto" unmountOnExit>
                             <Box sx={{ margin: 1 }}>
@@ -658,6 +705,7 @@ class Companies extends React.Component<IProps, IState>
     }
 
     onViewClicked = (item: IOrder) => {
+        // debugger;
         this.setState({ currentItem: item });
         this.openViewModal();
     }
@@ -693,8 +741,8 @@ class Companies extends React.Component<IProps, IState>
     }
 
     closeViewOrderModal = () => {
-        this.setState({ currentItem: {} as IOrder });
         this.setState({ isViewOrderModalOpened: false });
+        this.setState({ currentItem: {} as IOrder });
     }
 
     closeDeleteOrderModal = () => {

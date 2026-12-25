@@ -74,6 +74,10 @@ div.loading > *:not(.main-loader) {
     z-index: 500000;
 }
 
+.d-none-imp {
+    display: none !important;
+}
+
 // USED FOR LIST CARDS (IN INGRIDIENTS)
 .card-soft {
     background: linear-gradient(135deg, #ffffff, #f8f9fa);
@@ -124,6 +128,8 @@ div.loading > *:not(.main-loader) {
     flex-direction: row;
     position: absolute;
     width: 100%;
+    --sidebar-width: 150px;
+    --topbar-height: 56px;
 
     nav {
         width: 200px;
@@ -135,12 +141,13 @@ div.loading > *:not(.main-loader) {
     }
 
     .sidebar {
-    min-height: 100vh;
-    width: 150px;
-    background: #fff;
-    border-right: 1px solid #ddd;
-    position: fixed;
-    font-family: 'JosefinSans';
+        min-height: 100vh;
+        width: 150px;
+        background: #fff;
+        border-right: 1px solid #ddd;
+        position: fixed;
+        font-family: 'JosefinSans';
+        width: var(--sidebar-width);
         .nav-link {
             font-size: 15px;
             line-height: 10px;
@@ -169,6 +176,21 @@ div.loading > *:not(.main-loader) {
         font-family: 'Inter' !important;
     }
 
+    .topbar {
+        position: fixed;
+        top: 0;
+        left: var(--sidebar-width);
+        right: 0;
+        height: var(--topbar-height);
+        z-index: 1020;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1rem;
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+    }
+
     // MOTION WRAPPER
     div.motion-div {
         width: 100%;
@@ -182,6 +204,7 @@ div.loading > *:not(.main-loader) {
         div.page {
             position: relative;
             width: 100%;
+            margin-top: var(--topbar-height);
         }
 
 

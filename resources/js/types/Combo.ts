@@ -13,6 +13,7 @@ export enum DayOfWeek {
 
 export interface IComboItem 
 {
+    id: string;
     combo_id: string;
     menu_id: string;
     portion_id: string;

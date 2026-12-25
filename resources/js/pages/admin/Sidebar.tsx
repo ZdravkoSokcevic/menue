@@ -1,5 +1,4 @@
 import LoginAPI from '@/api/Login';
-import AppHelper from '@/helpers/AppHelper';
 import CompanyHelper from '@/helpers/CompanyHelper';
 import { RootState, Store } from '@/reducers/Store';
 import { withLocation } from '@/routes/withLocation';
@@ -9,7 +8,7 @@ import React, { ReactNode } from 'react';
 import { connect } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
 import { IoIosExit } from "react-icons/io";
-import { MdOutlineRestaurantMenu, MdOutlineRoomPreferences } from "react-icons/md";
+import { MdOutlineRestaurantMenu, MdOutlineRoomPreferences, MdOutlineTranslate } from "react-icons/md";
 import { BiCategory, BiShoppingBag } from "react-icons/bi";
 import { TbShoppingCartDiscount } from "react-icons/tb";
 import { PiDeskBold } from "react-icons/pi";
@@ -23,6 +22,8 @@ import { FaRegSquarePlus } from 'react-icons/fa6';
 import { ADMIN_ROLE } from '@/types/Roles';
 import CompaniesAPI from '@/api/CompaniesAPI';
 import { toast } from 'react-toastify';
+import { T } from '@/helpers/Translate';
+import AppHelper from '@/helpers/AppHelper';
 
 
 interface IProps {
@@ -47,7 +48,7 @@ const mapStateToProps = (state: RootState) => {
 
 type TProps = typeof mapStateToProps;
 
-class Navigation extends React.Component<IProps, IState>
+class Sidebar extends React.Component<IProps, IState>
 {
     constructor(props: IProps) {
         super(props);
@@ -90,7 +91,7 @@ class Navigation extends React.Component<IProps, IState>
         // return true;
         let {defaultCompany} = this.props;
         const userSettings = this.props.userSettings;
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '' && AppHelper.getActiveCompanyId() != undefined)
             ? true
             : false;
     }
@@ -102,7 +103,7 @@ class Navigation extends React.Component<IProps, IState>
         return userSettings && 
             userSettings.isLoggedIn && 
             userSettings.user.role == ADMIN_ROLE && 
-            defaultCompany?.id == '' 
+            (defaultCompany?.id == '' || defaultCompany?.id == undefined) 
             ? true
             : false;
     }
@@ -110,12 +111,15 @@ class Navigation extends React.Component<IProps, IState>
     isAllowedToRenderUsers = (): boolean => {
         let {defaultCompany} = this.props;
         const userSettings = this.props.userSettings;
-        return userSettings && 
-            userSettings.isLoggedIn && 
-            userSettings.user.role == ADMIN_ROLE && 
-            Store.getState().app.defaultCompany?.id != '' 
-            ? true
-            : false;
+        return userSettings &&
+            userSettings.isLoggedIn &&
+            AppHelper.getActiveCompanyId() != undefined;
+        // return userSettings && 
+        //     userSettings.isLoggedIn && 
+        //     userSettings.user.role == ADMIN_ROLE && 
+        //     Store.getState().app.defaultCompany?.id != '' 
+        //     ? true
+        //     : false;
     }
 
     // TODO: rewiew allergen permissions
@@ -125,7 +129,7 @@ class Navigation extends React.Component<IProps, IState>
         return userSettings && 
             userSettings.isLoggedIn && 
             userSettings.user.role == ADMIN_ROLE && 
-            Store.getState().app.defaultCompany?.id == '' 
+            AppHelper.getActiveCompanyId() != undefined
             ? true
             : false;
     }
@@ -142,14 +146,15 @@ class Navigation extends React.Component<IProps, IState>
             : false;
     }
 
-    // TODO: rewiew ingridients permissions
+    // TODO: rewiew extras permissions
     isAllowedToRenderExtras = (): boolean => {
         let {defaultCompany} = this.props;
         const userSettings = this.props.userSettings;
         return userSettings && 
             userSettings.isLoggedIn && 
-            userSettings.user.role == ADMIN_ROLE && 
-            Store.getState().app.defaultCompany?.id == '' 
+            AppHelper.isAdmin() && 
+            (AppHelper.getActiveCompanyId() != undefined && 
+            AppHelper.getActiveCompanyId() == '') 
             ? true
             : false;
     }
@@ -160,7 +165,7 @@ class Navigation extends React.Component<IProps, IState>
         return userSettings && 
             userSettings.isLoggedIn && 
             userSettings.user.role == ADMIN_ROLE && 
-            Store.getState().app.defaultCompany?.id == '' 
+            AppHelper.getActiveCompanyId() != undefined 
             ? true
             : false; 
     }
@@ -171,7 +176,7 @@ class Navigation extends React.Component<IProps, IState>
         const userSettings = this.props.userSettings;
         let store = Store.getState().app;
 
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != undefined)
             ? true
             : false;
     }
@@ -182,7 +187,8 @@ class Navigation extends React.Component<IProps, IState>
         const userSettings = this.props.userSettings;
         let store = Store.getState().app;
 
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        return userSettings.isLoggedIn && 
+            AppHelper.getActiveCompanyId() != undefined
             ? true
             : false;
     }
@@ -197,7 +203,8 @@ class Navigation extends React.Component<IProps, IState>
         // console.log('#### MENU PERMISSION FUNCTION::DEFAULT COMPANY ####')
         // console.log(Store.getState().app.defaultCompany);
         // console.log('#### /MENU PERMISSION FUNCTION::/DEFAULT COMPANY ####')
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        return userSettings.isLoggedIn && 
+            AppHelper.getActiveCompanyId() != undefined
             ? true
             : false;
     }
@@ -212,7 +219,9 @@ class Navigation extends React.Component<IProps, IState>
         // console.log('#### MENU PERMISSION FUNCTION::DEFAULT COMPANY ####')
         // console.log(Store.getState().app.defaultCompany);
         // console.log('#### /MENU PERMISSION FUNCTION::/DEFAULT COMPANY ####')
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        let com = Store.getState().app.defaultCompany.id;
+        // debugger;
+        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != undefined)
             ? true
             : false;   
     }
@@ -227,7 +236,8 @@ class Navigation extends React.Component<IProps, IState>
         // console.log('#### MENU PERMISSION FUNCTION::DEFAULT COMPANY ####')
         // console.log(Store.getState().app.defaultCompany);
         // console.log('#### /MENU PERMISSION FUNCTION::/DEFAULT COMPANY ####')
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        return userSettings.isLoggedIn && 
+            AppHelper.getActiveCompanyId() != undefined
             ? true
             : false;   
     }
@@ -243,7 +253,8 @@ class Navigation extends React.Component<IProps, IState>
         // console.log('#### MENU PERMISSION FUNCTION::DEFAULT COMPANY ####')
         // console.log(Store.getState().app.defaultCompany);
         // console.log('#### /MENU PERMISSION FUNCTION::/DEFAULT COMPANY ####')
-        return userSettings.isLoggedIn && (Store.getState().app.defaultCompany.id != '')
+        return userSettings.isLoggedIn &&
+            AppHelper.getActiveCompanyId() != undefined
             ? true
             : false;   
     }
@@ -251,6 +262,16 @@ class Navigation extends React.Component<IProps, IState>
     isAllowedToRenderAppSettings = (): boolean => {
         const userSettings = this.props.userSettings;
         return userSettings.isLoggedIn && userSettings.user.role === ADMIN_ROLE;
+    }
+
+    isAllowedToRenderTranslations = (): boolean => {
+        return this.props.userSettings.isLoggedIn
+    }
+
+    isExitCompanyVisible = (): boolean => {
+        return this.props.userSettings.isLoggedIn &&
+            AppHelper.isAdminOrAgent() &&
+            AppHelper.getActiveCompanyId() != undefined
     }
 
     renderCompanySidebarInfo = (): ReactNode => {
@@ -301,6 +322,7 @@ class Navigation extends React.Component<IProps, IState>
             <div id="sidebar" className={`sidebar px-2 py-1 d-flex flex-column h-100 p-3 ${this.props.location?.pathname == '/login' ? 'd-none' : ''}` } key={this.state.refreshKey}>
                 {defaultCompany.id == '' && <div className="text-center"><h4 className="fw-bold mb-4">Admin Panel</h4></div>}
                 {defaultCompany.id && this.renderCompanySidebarInfo()}
+                {!defaultCompany.id && <p style={{ marginTop: '80px' }}></p>}
                 {/* TOP CONTENT */}
                 <div>
 
@@ -328,7 +350,7 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/users' ? 'nav-link active': 'nav-link' }  
                         viewTransition
                     >
-                        <GrRestaurant /> Users
+                        <GrRestaurant /> <T k="sidebar.users" fallback='Users' />
                     </Link>}
 
                     {/* CATEGORIES */}
@@ -337,16 +359,16 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/categories' ? 'nav-link active': 'nav-link' }  
                         viewTransition
                     >
-                            <BiCategory /> Categories
+                            <BiCategory /> <T k="sidebar.categories" fallback='Categories' />
                     </Link>}
 
                     {/* ORDER */}
-                    {this.isAllowedToRenderCategories() && <Link 
+                    {this.isAllowedToRenderOrders() && <Link 
                         to="/orders"
                         className={this.props.location?.pathname === '/orders' ? 'nav-link active': 'nav-link' }  
                         viewTransition
                     >
-                            <BiShoppingBag /> Orders
+                            <BiShoppingBag /> <T k="sidebar.orders" fallback='Orders' />
                     </Link>}
 
                     {/* TABLES */}
@@ -355,7 +377,7 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/tables' ? 'nav-link active': 'nav-link' }  
                         viewTransition
                     >
-                            <PiDeskBold /> Tables
+                            <PiDeskBold /> <T k="sidebar.tables" fallback='Tables' />
                     </Link>}
 
                     {/* ROOMS */}
@@ -364,7 +386,7 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/rooms' ? 'nav-link active': 'nav-link' }  
                         viewTransition
                     >
-                            <MdOutlineRoomService /> Rooms
+                            <MdOutlineRoomService /> <T k="sidebar.rooms" fallback='Rooms' />
                     </Link>}
 
                     {/* MENU */}
@@ -373,7 +395,7 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/menu' ? 'nav-link active': 'nav-link' }  
                         viewTransition
                     >
-                        <MdOutlineRestaurantMenu /> <span style={{lineHeight: '15px'}}>Menu</span>
+                        <MdOutlineRestaurantMenu /> <span style={{lineHeight: '15px'}}><T k="sidebar.menu" fallback='Menu' /></span>
                     </Link>}
 
                     {/* DISCOUNTS */}
@@ -382,7 +404,7 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/discounts' ? 'nav-link active': 'nav-link'}
                         viewTransition
                     > 
-                        <TbShoppingCartDiscount /> <span style={{ lineHeight: '15px' }}>Discounts</span>
+                        <TbShoppingCartDiscount /> <span style={{ lineHeight: '15px' }}><T k="sidebar.discount" fallback='Discounts' /></span>
                     </Link>}
 
                     {/* COMBOS */}
@@ -391,43 +413,43 @@ class Navigation extends React.Component<IProps, IState>
                         className={this.props.location?.pathname === '/combos' ? 'nav-link active': 'nav-link'}
                         viewTransition
                     > 
-                        <TbShoppingCartDiscount /> <span style={{ lineHeight: '15px' }}>Combos</span>
+                        <TbShoppingCartDiscount /> <span style={{ lineHeight: '15px' }}><T k="sidebar.combos" fallback='Combos' /></span>
                     </Link>}
 
                     {/* ALLERGENS */}
-                    {this.isAllowedToRenderAllergens() || true && <Link 
+                    {this.isAllowedToRenderAllergens() && <Link 
                         to="/allergens"
                         className={this.props.location?.pathname === '/allergens' ? 'nav-link active': 'nav-link'}
                         viewTransition
                     >
-                        <LiaAllergiesSolid /> <span style={{lineHeight: '15px'}}>Allergens</span>
+                        <LiaAllergiesSolid /> <span style={{lineHeight: '15px'}}><T k="sidebar.allergens" fallback='Allergens' /></span>
                     </Link>}
 
                     {/* INGRIDIENTS */}
-                    {this.isAllowedToRenderIngridients() || true && <Link
+                    {this.isAllowedToRenderIngridients() && <Link
                         to="/ingridients"
                         className={this.props.location?.pathname === '/ingridients' ? 'nav-link active': 'nav-link'}
                         viewTransition
                     >
-                        <LuCookingPot /> <span style={{lineHeight: '15px'}}>Ingridients</span>
+                        <LuCookingPot /> <span style={{lineHeight: '15px'}}><T k="sidebar.ingridients" fallback='Ingridients' /></span>
                     </Link>}
 
                     {/* EXTRAS */}
-                    {this.isAllowedToRenderExtras() || true && <Link
+                    {this.isAllowedToRenderExtras() && <Link
                         to="/extras"
                         className={this.props.location?.pathname === '/extras' ? 'nav-link active': 'nav-link'}
                         viewTransition
                     >
-                        <FaRegSquarePlus /> <span style={{lineHeight: '15px'}}>Extras</span>
+                        <FaRegSquarePlus /> <span style={{lineHeight: '15px'}}><T k="sidebar.extras" fallback='Extras' /></span>
                     </Link>}
 
                     {/* PREFERENCES */}
-                    {this.isAllowedToRenderPreferences() || true && <Link
+                    {this.isAllowedToRenderPreferences() && <Link
                         to="/preferences"
                         className={this.props.location?.pathname === '/preferences' ? 'nav-link active': 'nav-link'}
                         viewTransition
                     >
-                        <MdOutlineRoomPreferences /> <span style={{lineHeight: '15px'}}>Preferences</span>
+                        <MdOutlineRoomPreferences /> <span style={{lineHeight: '15px'}}><T k="sidebar.preferences" fallback='Preferences' /></span>
                     </Link>}
                     {/* <a href="/fap">FAP</a> */}
                     {/* <a href="/users">Users</a> */}
@@ -438,7 +460,7 @@ class Navigation extends React.Component<IProps, IState>
                         to="/company/settings" 
                         viewTransition
                     >
-                        <MdSettings /> Settings
+                        <MdSettings /> <T k="sidebar.settings" fallback='Settings' />
                     </Link>
 
                     {/* APP SETTINGS */}
@@ -448,21 +470,33 @@ class Navigation extends React.Component<IProps, IState>
                         to="/settings" 
                         viewTransition
                     >
-                        <MdSettings /> App Settings
+                        <MdSettings /> <T k="sidebar.app_settings" fallback='App settings' />
                     </Link>}
+                    
+                    {this.isAllowedToRenderTranslations() &&
+                        <Link
+                            className={this.props.location?.pathname === '/translations' ? 'nav-link active' : 'nav-link'}
+                            to="/translations"
+                            viewTransition
+                        >
+                            <MdOutlineTranslate /> <T k="sidebar.translations" fallback='Translations' />
+                        </Link>
+                    }
                 </div>
 
                 <div className="mt-auto">
-                    <div className="small text-muted mb-2">
-                        <Link 
-                            className='text-small' 
-                            to="#" 
-                            onClick={(e: any) =>this.goToAllCompanies(e)} 
-                            viewTransition
-                        ><IoIosExit /> Exit company</Link>
-                    </div>
+                    {this.isExitCompanyVisible() &&
+                        <div className="small text-muted mb-2">
+                            <Link 
+                                className='text-small' 
+                                to="#" 
+                                onClick={(e: any) =>this.goToAllCompanies(e)} 
+                                viewTransition
+                                ><IoIosExit /> Exit company</Link>
+                        </div>
+                    }
                     <div>
-                        <Link className='fs-5' to="#" onClick={(e: any) =>this.logout(e)} viewTransition><IoIosExit /> Logout</Link>
+                        <Link className='fs-5' to="#" onClick={(e: any) =>this.logout(e)} viewTransition><IoIosExit /> <T k="sidebar.logout" fallback='Logout' /></Link>
                     </div>
                     <div className='pt-2 border-top'>
                         <div className='text-center fs-3'>&copy;</div>
@@ -481,4 +515,4 @@ class Navigation extends React.Component<IProps, IState>
 }
 
 // @ts-ignore
-export default connect(mapStateToProps)(withLocation(Navigation));
+export default connect(mapStateToProps)(withLocation(Sidebar));

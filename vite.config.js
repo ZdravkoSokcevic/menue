@@ -73,7 +73,7 @@ export default defineConfig({
         },
         watch: {
             // Ignore everything EXCEPT .js and .ts files
-            ignored: ['!**/*.js', '!**/*.ts'],
+            ignored: ['!**/*.js', '!**/*.ts', '**/*.php'],
         },
         cors: true,
         host: '0.0.0.0',

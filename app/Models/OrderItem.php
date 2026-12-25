@@ -33,6 +33,16 @@ class OrderItem extends BaseModel
         return $this->belongsTo(Menu::class);
     }
 
+    public function combo(): BelongsTo
+    {
+        return $this->belongsTo(Combo::class);
+    }
+
+    public function discount(): BelongsTo
+    {
+        return $this->belongsTo(Discount::class);
+    }
+
     public function extras(): BelongsTo
     {
         return $this->belongsTo(MenuExtra::class);

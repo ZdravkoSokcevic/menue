@@ -17,6 +17,7 @@
 	{onDone}
 	colors={{ from: '#10b981', via: '#059669', to: '#047857', blob: '#a7f3d0' }}
 	accent="#059669"
+	shouldShowCloseBtn={true}
 >
 	{#snippet icon()}
 		<!-- check mark, drawn in -->

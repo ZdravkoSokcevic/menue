@@ -10,6 +10,8 @@
     import type { ICombo } from '@/types/Combo.js';
     import type { IPrice } from '@/types/Prices.js';
     import type { IDiscount } from '@/types/Discount.js';
+    import { echo } from '@/echo.js';
+    import { string } from 'yup';
 
     // -1 - not ordered
     // 0 - ordered / unprocessed
@@ -21,6 +23,8 @@
     let apiInteval = $state(Math.random());
     let pollTimer: ReturnType<typeof setInterval> | null = null;
     let settings = globalState.appSettings;
+    // Echo listener
+    let channelName: string | null = null;
     console.log(settings);
     // $: orderStatus = globalState.currentOrderStatus;
     // $: orderStatus = 3;
@@ -56,6 +60,32 @@
             alert('An error occured');
         }
     }
+
+    function stopListening() {
+        if(channelName) {
+            echo.leave(channelName);
+            channelName = null;
+        }
+
+    }
+
+    async function listenToOrder(slug: string) {
+        channelName = `orders.${slug}`;
+        console.log('Listening channel: ' + channelName);
+        echo.channel(channelName)
+            .listen('.status.updated', (e: {
+                slug: string,
+                status:null
+            }) => {
+                console.log('Echo listener detected. New status: ' + e.status);
+                applyStatus(e.status);
+                if(e.status === 3) 
+                    stopListening();
+            });
+        void checkStatus(slug);
+    }
+    // Stop listening right before app is unmounted
+    onDestroy(stopListening);
 
     async function createOrder(e: Event) {
         e.preventDefault();
@@ -113,6 +143,8 @@
 
             if (isTrue(globalState.appSettings.isWebSocketEnabled)) {
                 // the socket listener must call applyStatus(newStatus)
+                console.log('Listener started');
+                listenToOrder(response.data.slug);
             } else {
                 pollTimer = setInterval(() => checkStatus(response.data.slug), 1000);
             }

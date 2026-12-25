@@ -1,5 +1,6 @@
 import { AxiosResponse } from "axios";
 import { TComponentProps } from "./TComponentProps";
+import { TMenuItems } from "./Menu";
 
 export interface ICategoryTranslation {
     name: string;
@@ -20,6 +21,7 @@ export interface ICategory extends TComponentProps{
     company_id?: string;
     translations?: ICategoryTranslations;
     new?: boolean;
+    menus?: TMenuItems;
 }
 
 export type TCategories = Array<ICategory>

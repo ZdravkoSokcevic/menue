@@ -1,6 +1,4 @@
 import React, { ReactNode } from "react";
-import { Table, TableBody, TableRow, TableHead, TableContainer, TableCell } from "@mui/material";
-import Navigation from "../admin/Navigation";
 import { CiCirclePlus } from "react-icons/ci"
 import { IoEye } from "react-icons/io5";
 import { HiMiniPencilSquare } from "react-icons/hi2";
@@ -14,7 +12,6 @@ import { TComponentProps } from "@/types/TComponentProps";
 import Edit from "@/components/Edit";
 import Delete from "@/components/Delete";
 import CreateAllergen from "@/components/allergen/CreateAllergen";
-import { Store } from "@/reducers/Store";
 import { IAllergen, TAllergens } from "@/types/Allergen";
 import AllergensAPI from "@/api/AllergensAPI";
 import Translations from "@/components/Translations";

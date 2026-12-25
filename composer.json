@@ -14,11 +14,14 @@
         "intervention/image-laravel": "^4.0",
         "ipqualityscore/ipqs-php-db-reader": "^1.0",
         "laravel/framework": "^12.0",
+        "laravel/octane": "^2.28",
+        "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "laravel/ui": "^4.6",
         "livewire/livewire": "^4.2",
         "mcamara/laravel-localization": "^2.3",
+        "pusher/pusher-php-server": "^7.2",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/laravel-image-optimizer": "^1.8",
         "tightenco/ziggy": "^2.4",
@@ -74,6 +77,9 @@
         "test-fresh": [
             "php artisan migrate:fresh --env=testing",
             "php artisan test"
+        ],
+        "run-reverb": [
+            "php artisan reverb:start --debug"
         ]
     },
     "extra": {

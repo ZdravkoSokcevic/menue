@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Http\Traits\Translatable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Log;
 use Storage;
@@ -27,6 +28,11 @@ class Category extends BaseModel
     {
         return $this->HasMany(Translation::class, 'model_id')
             ->where('model', 'category');
+    }
+
+    public function menus(): HasMany
+    {
+        return $this->HasMany(Menu::class, 'category_id');
     }
 
     public static function booted()

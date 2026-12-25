@@ -1,6 +1,6 @@
 import React from "react";
 import { connect } from "react-redux";
-import Navigation from "../admin/Navigation";
+import Navigation from "./Sidebar";
 import TUser from "@/types/TUser";
 import { IoArrowRedoCircle } from "react-icons/io5";
 import { CiEdit } from "react-icons/ci";

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewOrderCreated;
 use App\Http\Repositories\OrderRepository;
 use App\Http\Requests\OrderCreateRequest;
 use App\Http\Requests\OrderEditRequest;
@@ -84,13 +85,22 @@ class OrderController extends Controller
             }
             $row = Order::with([
                 'items', 
+                'items.menu',
+                'items.menu.company', 
+                'items.combo',
+                'items.discount',
                 'items.modifications', 
                 'items.modifications.extra', 
                 'items.modifications.preference' , 
                 'items.extras', 
-                'items.preferences'
+                'items.preferences',
+                'table'
             ])
                 ->where('id', $res->id)->first();
+            $settings = config('settings');
+            if($settings['isWebSocketEnabled'] == true) {
+                event(new NewOrderCreated($row));
+            }
             return new CreateResponse(true, ['data'=> $row, 'success'=>true]);
         }
         else return new CreateResponse(false);

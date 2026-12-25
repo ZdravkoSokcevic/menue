@@ -1,5 +1,5 @@
 import React from "react";
-import Navigation from "./admin/Navigation";
+import Navigation from "./admin/Sidebar";
 import TUser from "@/types/TUser";
 import { useEffect } from "react";
 

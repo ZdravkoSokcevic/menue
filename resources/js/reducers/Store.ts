@@ -6,6 +6,7 @@ import storage from 'redux-persist/lib/storage'
 import { userSlice } from './userSlice';
 import { appSlice } from './appSlice';
 import persistStore from 'redux-persist/es/persistStore';
+console.log('Store module loaded', Math.random());
 // export const Store = configureStore({
 //     reducer: {
 //         user: userSlice.reducer,

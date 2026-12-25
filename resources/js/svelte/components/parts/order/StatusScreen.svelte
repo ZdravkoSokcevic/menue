@@ -1,5 +1,9 @@
 <script lang="ts">
+    import { globalState } from '@/svelte/store.svelte';
 	import type { Snippet } from 'svelte';
+
+	let closeHref = '/shorts/' + globalState.code;
+
 
 	let {
 		label,
@@ -9,7 +13,9 @@
 		colors,
 		accent,
 		icon,
-		onDone = null
+		onDone = null,
+		shouldShowCloseBtn = false,
+		onClose
 	}: {
 		label: string;
 		title: string;
@@ -19,6 +25,8 @@
 		accent: string; // icon and button text color
 		icon: Snippet;
 		onDone?: (() => void) | null;
+		shouldShowCloseBtn: boolean;
+		onClose?: (() => void) | null;
 	} = $props();
 </script>
 
@@ -31,6 +39,29 @@
 	<!-- decorative light blobs -->
 	<div class="blob blob-1" aria-hidden="true"></div>
 	<div class="blob blob-2" aria-hidden="true"></div>
+
+	{#if shouldShowCloseBtn }
+		<a
+			href={closeHref}
+			{...{ 'wire:navigate': true }}
+			onclick={onClose}
+			aria-label="Close and go to the home page"
+			class="fade-up absolute right-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/20 text-white backdrop-blur transition active:scale-95"
+			style="top: calc(env(safe-area-inset-top) + 1rem); animation-delay: 0.6s"
+		>
+			<svg
+				viewBox="0 0 24 24"
+				class="h-6 w-6"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.5"
+				stroke-linecap="round"
+				aria-hidden="true"
+			>
+				<path d="M6 6l12 12M18 6L6 18" />
+			</svg>
+		</a>
+	{/if}
 
 	<div class="relative flex flex-col items-center">
 		<!-- icon -->

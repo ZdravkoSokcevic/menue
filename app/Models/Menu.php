@@ -135,7 +135,6 @@ class Menu extends BaseModel
         $this->portions()->delete();
         // dd($r->all());
 
-
         foreach($prices as $price) {
             // dd($price);
 

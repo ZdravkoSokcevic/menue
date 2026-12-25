@@ -21,7 +21,7 @@ import EditExtra from "./extra/EditExtra";
 import { IExtra } from "@/types/Extra";
 import { IPreference } from "@/types/Preference";
 import EditPreference from "./preferences/EditPreference";
-import EditDiscount from "./ciscount/EditDiscount";
+import EditDiscount from "./discount/EditDiscount";
 import { IDiscount } from "@/types/Discount";
 import EditCombo from './combos/EditCombo';
 import { ICombo } from "@/types/Combo";
@@ -96,7 +96,7 @@ class Edit extends React.Component<IProps & WithRouterProps, IState>
                         closeModal={this.closeModal}
                         editCurrentItem={this.props.editCurrentItem as Function}
                     />}
-                    {this.props.type == 'table' && <EditRoom
+                    {this.props.type == 'room' && <EditRoom
                         currentItem={this.props.currentItem as IRoom}
                         closeModal={this.closeModal}
                         editCurrentItem={this.props.editCurrentItem as Function}

@@ -27,8 +27,7 @@
 				dd('Middleware free route');
 			});
 
-			// APP SETTINGS UPDATE
-			Route::post('/settings', '\App\Http\Controllers\AppSettingsController@update');
+
 			Route::get('/settings', '\App\Http\Controllers\AppSettingsController@all');
 			
 			// ORDERS ROUTES
@@ -38,12 +37,19 @@
 	
 			Route::post('/companies/create', '\App\Http\Controllers\CompaniesController@create');
 			Route::post('/companies/edit/{id}', [\App\Http\Controllers\CompaniesController::class , 'edit']);
+			Route::get('/app_translations/{code?}', '\App\Http\Controllers\AppTranslationsController@getTranslations');
 			
 			Route::middleware(['auth:sanctum'])->group(function($router) {
 	
 				// logout
 				Route::get('/logout', '\App\Http\Controllers\UsersController@logout');
-				
+
+				// APP SETTINGS UPDATE
+				Route::post('/settings', '\App\Http\Controllers\AppSettingsController@update');
+
+				Route::post('/app_translations', '\App\Http\Controllers\AppTranslationsController@upsertTranslations');
+				Route::get('/app_translations_admin/{type?}', '\App\Http\Controllers\AppTranslationsController@getAdminTranslations');
+				Route::get('/app_all_admin_translations', '\App\Http\Controllers\AppTranslationsController@getAllAdminTranslations');
 				// Companies routes
 				Route::get('/companies/delete/{id}', '\App\Http\Controllers\CompaniesController@delete');
 				Route::get('/companies/all', '\App\Http\Controllers\CompaniesController@all');

@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react";
 import { Table, TableBody, TableRow, TableHead, TableContainer, TableCell } from "@mui/material";
-import Navigation from "../admin/Navigation";
+import Navigation from "./Sidebar";
 import { CiCirclePlus } from "react-icons/ci"
 import { IoEye } from "react-icons/io5";
 import { HiMiniPencilSquare } from "react-icons/hi2";
