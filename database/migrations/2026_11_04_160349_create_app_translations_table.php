@@ -24,7 +24,7 @@ return new class extends Migration
             // 0 for admin panel, 1 for website
             $table->tinyInteger('type')->default(0);
 
-            $table->primary([ 'key', 'company_id', 'language_id', 'type' ], 'app_translations_identity_unique');
+            $table->unique([ 'key', 'company_id', 'language_id', 'type' ], 'app_translations_identity_unique');
             
             $table->index(['company_id', 'type']);
             $table->index('language_id');
@@ -44,7 +44,7 @@ return new class extends Migration
                 ->references('id')
                 ->on('languages')
                 ->onUpdate('cascade')
-                ->onDelete('set null');
+                ->onDelete('cascade');
         });
     }
 
