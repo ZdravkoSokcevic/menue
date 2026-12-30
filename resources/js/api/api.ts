@@ -214,6 +214,25 @@ export default class Api {
             toast('Server not available at moment');
         }
     }
+
+    static async getAppVersion(): Promise<string>
+    {
+        var res: string = ''
+        
+        // console.log('Default company id: ' + companyId);
+        try {
+            let response: AxiosResponse<{version: string}> = await this.get('/api/app_version', {}, {});
+            // debugger;
+            if(response && response.data) {
+                res = response.data.version;
+            }
+        }catch(err) {
+            console.error(err);
+            return Promise.resolve('');
+        }finally {
+            return Promise.resolve(res);
+        }
+    }
     
     /**
      * This method checks if file exists and returns boolean value of existment

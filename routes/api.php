@@ -40,6 +40,10 @@
 			Route::get('/app_translations/{code?}', '\App\Http\Controllers\AppTranslationsController@getTranslations');
 			
 			Route::middleware(['auth:sanctum'])->group(function($router) {
+
+				Route::get('/app_version', function() {
+					return Response::json(['version' => config('app.version')]);
+				});
 	
 				// logout
 				Route::get('/logout', '\App\Http\Controllers\UsersController@logout');

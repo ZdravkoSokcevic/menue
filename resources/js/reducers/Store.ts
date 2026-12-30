@@ -1,12 +1,22 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { useDispatch } from 'react-redux';
-import { persistReducer } from 'redux-persist'
+import { 
+  persistReducer,
+  FLUSH,
+  REHYDRATE,
+  PAUSE,
+  PERSIST,
+  REGISTER,
+  PURGE
+} from 'redux-persist'
 import storage from 'redux-persist/lib/storage'
 
 import { userSlice } from './userSlice';
 import { appSlice } from './appSlice';
 import persistStore from 'redux-persist/es/persistStore';
 console.log('Store module loaded', Math.random());
+
+const env = import.meta.env;
 // export const Store = configureStore({
 //     reducer: {
 //         user: userSlice.reducer,
@@ -40,7 +50,14 @@ export const Store = configureStore({
         user: userReducer,
         app: appReducer
     },
-    devTools: true,
+    devTools: env.PROD == true ? false : true,
+    middleware: (getDefaultMiddleware) => {
+        return getDefaultMiddleware({
+          serializableCheck: {
+            ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+          },
+        });
+      },
 });
 
 // export const Store = combineReducers([userReducer, appReducer]);

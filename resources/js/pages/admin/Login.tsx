@@ -5,6 +5,8 @@ import LoginAPI from '../../api/Login';
 import { useNavigate } from 'react-router-dom';
 import TUser from '@/types/TUser';
 import { ADMIN_ROLE } from '@/types/Roles';
+import { showToast } from '@/helpers/Toast';
+import { toast } from 'react-toastify';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -51,7 +53,7 @@ const Login = () => {
                 password: credentials.password
             }
             try {
-                console.log('Logging in with:', credentials);
+                // console.log('Logging in with:', credentials);
                 let success = await LoginAPI.login(creds);
                 if(success && success.user && success.access_token) {
                     let u : TUser = success.user;
@@ -64,7 +66,8 @@ const Login = () => {
                     setKey(Math.random());
 
                 }else {
-                    alert(success);
+                    showToast.error('Invalid username and/or password!');
+                    // alert('Wrong creditials');
                 }
             }catch(e) {
                 console.error(e);

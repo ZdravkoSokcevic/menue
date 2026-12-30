@@ -24,6 +24,7 @@ import CompaniesAPI from '@/api/CompaniesAPI';
 import { toast } from 'react-toastify';
 import { T } from '@/helpers/Translate';
 import AppHelper from '@/helpers/AppHelper';
+import Api from '@/api/api';
 
 
 interface IProps {
@@ -32,7 +33,8 @@ interface IProps {
     location?: Location;
 };
 interface IState {
-    refreshKey: number
+    refreshKey: number;
+    appVersion: string;
 };
 
 const mapStateToProps = (state: RootState) => {
@@ -53,7 +55,8 @@ class Sidebar extends React.Component<IProps, IState>
     constructor(props: IProps) {
         super(props);
         this.state = {
-            refreshKey: Math.random()
+            refreshKey: Math.random(),
+            appVersion: '',
             // userSettings: {
             //     user: {
             //         id: '',
@@ -75,7 +78,6 @@ class Sidebar extends React.Component<IProps, IState>
             //     email: ''
             // }
         }
-        console.log(this.props.userSettings);
     }
 
     // UNSAFE_componentWillReceiveProps() {
@@ -86,6 +88,17 @@ class Sidebar extends React.Component<IProps, IState>
     //     }
     //     // debugger;
     // }
+
+    componentDidMount(): void {
+        this.getAppVersion();
+    }
+
+    getAppVersion = async() => {
+        const ver = await Api.getAppVersion();
+        // debugger;
+        if(ver)
+            this.setState({ appVersion: ver });
+    } 
 
     isAllowedToRenderCategories = (): boolean => {
         // return true;
@@ -268,6 +281,11 @@ class Sidebar extends React.Component<IProps, IState>
         return this.props.userSettings.isLoggedIn
     }
 
+    isAppVersionVisible = (): boolean => {
+        const userSettings = this.props.userSettings;
+        return userSettings && userSettings.user?.role === ADMIN_ROLE;
+    }
+
     isExitCompanyVisible = (): boolean => {
         return this.props.userSettings.isLoggedIn &&
             AppHelper.isAdminOrAgent() &&
@@ -292,6 +310,13 @@ class Sidebar extends React.Component<IProps, IState>
                 <div className="text-center">
                 <h5 className="mb-0 fw-bold">{company.name}</h5>
                 <small className="text-muted">Admin Panel</small>
+                <br/>
+                {this.isAppVersionVisible() && 
+                    <small
+                        className='text-small ms-2 text-primary'
+                        onClick={(e: any) =>this.goToAllCompanies(e)} 
+                        >{this.state.appVersion && 'v.' + this.state.appVersion}</small>
+                    }
                 </div>
             </div> 
         )

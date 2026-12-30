@@ -59,7 +59,6 @@ class CategoriesAPI extends Api
                 });
             }
         }catch(err) {
-            debugger;
             return Promise.resolve([]);
         }finally {
             // debugger;

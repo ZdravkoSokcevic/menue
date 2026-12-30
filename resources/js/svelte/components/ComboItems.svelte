@@ -6,6 +6,8 @@
     import AddComboToCartModal from './AddComboToCartModal.svelte';
 
     const { comboItems } = $props();
+    let companySettings = $state(globalState.company?.settings);
+    let selectedOrderCardButtonStyle = $derived(companySettings?.selectedOrderCardButtonStyle || 'plus-button');
     let activeIndex = $state(0);
     
     function handleScroll(e: any) {
@@ -14,9 +16,9 @@
         activeIndex = Math.round(scrollLeft / cardWidth);
     }
 
-     let companySettings = $state(globalState.company?.settings);
+     
      // compact is default
-      const selectedOrderCardButtonStyle = companySettings?.selectedOrderCardButtonStyle || 'plus-button';
+     const getOrderedCardButtonStyle = () => selectedOrderCardButtonStyle;
 </script>
 <div class="mx-auto max-w-7xl px-4 py-2">
     <div class="mx-auto max-w-2xl">
@@ -82,7 +84,7 @@
                         <span class="mt-1 text-base font-extrabold leading-none text-blue-600">
                             ${getComboPrice(item)}
                         </span>
-                        {#if selectedOrderCardButtonStyle == 'bottom-button'}
+                        {#if getOrderedCardButtonStyle() == 'bottom-button'}
                             <button
                                 type="button" 
                                 class="my-2 px-5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
