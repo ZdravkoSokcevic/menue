@@ -272,11 +272,12 @@ class AppSettings extends React.Component<IProps, IState>
     
     render(): React.ReactNode {
         const currentInitialValues: TAppSettings = {
-            isWebSocketEnabled: this.state.currentSettings.isWebSocketEnabled
-        }
+            isWebSocketEnabled: Boolean(this.state.currentSettings?.isWebSocketEnabled)
+        };
+
 
         console.log('### CURRENT INITIAL VALUES: ###');
-        console.log(currentInitialValues);
+        console.log(JSON.stringify(currentInitialValues));
         console.log('### //CURRENT INITIAL VALUES ###\n\n');
        
         return (
@@ -294,7 +295,7 @@ class AppSettings extends React.Component<IProps, IState>
     
                     {({ errors, values, touched, setFieldValue, isSubmitting, isValid, dirty }) => (
                         <Form encType="multipart/form-data" className="modal-form-content">
-                            <div className="settings-page page" key={Math.random()}>
+                            <div className="settings-page page">
                                 <div className="main-content p-5 container">
                                     <div className="w-12 d-flex justify-content-between">
                                         <h4>Settings</h4>
@@ -416,11 +417,21 @@ class AppSettings extends React.Component<IProps, IState>
     fetchSettings = async() => {
         let response = await SettingsAPI.getAppSettings();
         if(response && response.success) {
-            const settings = response.settings as TAppSettings;
-            this.setState({ currentSettings: settings })
-            if(settings.isWebSocketEnabled) {
-                this.formikRef.current!.setFieldValue('isWebSocketEnabled', settings.isWebSocketEnabled == 'true');
-            }
+        const rawSettings = response.settings as any;
+        const normalizedSettings: TAppSettings = {
+            ...rawSettings,
+            // Handles true, "true", 1, "1" safely
+            isWebSocketEnabled: rawSettings.isWebSocketEnabled === true || 
+                                rawSettings.isWebSocketEnabled === 'true' || 
+                                rawSettings.isWebSocketEnabled === 1 || 
+                                rawSettings.isWebSocketEnabled === '1'
+        };
+        this.setState({ currentSettings: normalizedSettings });
+            // if(settings.isWebSocketEnabled) {
+            // this.formikRef.current!.setFieldValue('isWebSocketEnabled', normalizedSettings.isWebSocketEnabled == 'true' ? true : false);
+            // }else {
+                // this.formikRef.current!.setFieldValue('isWebSocketEnabled', false);
+            // }
             // adjustments for menuitems appearance settings
             // if(settings.menuItemsAppearance) {
             //     this.setState({ selectedMenuItemsAppearance: settings.menuItemsAppearance });
