@@ -20,6 +20,7 @@
      // compact is default
      const getOrderedCardButtonStyle = () => selectedOrderCardButtonStyle;
 </script>
+{#if comboItems.length > 0}
 <div class="mx-auto max-w-7xl px-4 py-2">
     <div class="mx-auto max-w-2xl">
         <div class="mb-4">
@@ -116,6 +117,7 @@
         </div>
     {/if}
 </div>
+{/if}
 
 {#if globalState.cartComboModalSelectedItem && Object.keys(globalState.cartComboModalSelectedItem).length > 0 }
     <AddComboToCartModal

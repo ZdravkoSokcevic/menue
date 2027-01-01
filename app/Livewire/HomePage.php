@@ -83,6 +83,7 @@ class HomePage extends Component
         // eg(scan another qr code)
         // if($license->type == 'basic' && !$is_local)
         //     return response(403);
+        // dd($company);
         $menuIds = $company->menu()->pluck('id')->toArray();
         $comboIds = Combo::with('items')->whereHas('items.menu', function ($query)use ($menuIds) {
             $query->whereIn('id', $menuIds);
@@ -98,15 +99,12 @@ class HomePage extends Component
         // Match time in db
 
         $allDiscounts = $discounts->get();
-        // dd($allDiscounts);
 
         // eliminate menu items that have discount
         $allDiscountIds = $discounts->get()->pluck('menu_id')->toArray();
-        // $menu = $menu->whereNotIn('id', $allDiscountIds)->get();
         $menu = $menu->get();
 
         $combos = (new Combo)->matchActiveDatesAndTimes()->whereIn('id', $comboIds)->get();
-        // dd($combos);
 
         // match combo times
 

@@ -25,6 +25,17 @@ const loadLanguages = async() => {
   }
 }
 
+const readJson = <T,>(id: string, fallback: T): T => {
+  const el = document.getElementById(id);
+  if (!el?.textContent?.trim()) return fallback;
+  try {
+    return JSON.parse(el.textContent) as T;
+  } catch (e) {
+    console.error(`Invalid JSON in #${id}`, e);
+    return fallback;
+  }
+};
+
 function initSvelteApp() {
   if(app) {
     unmount(app);
@@ -50,33 +61,21 @@ function initSvelteApp() {
   }
 
   const menuTarget = document.getElementById('menuitems-component');
-  if (menuTarget && !menuTarget.dataset.mounted) {
     // 2. Read and parse the JSON data from the data-items attribute
-    const dataElement = document.getElementById('menu-data');
-    const menuItems = JSON.parse(dataElement!.textContent);
-    
-    if(dataElement) {
-      menuTarget.dataset.mounted = "true";
-      // 3. Mount the Svelte 5 component with the data as props
-      mount(MenuItems, {
-        target: menuTarget,
-        props: { menuItems }
-      });
-    }
+  const menuItems = readJson<any[] | null>('menu-data', null);
+
+  if (menuTarget && menuItems && !menuTarget.dataset.mounted) {
+    menuTarget.dataset.mounted = "true";
+    mount(MenuItems, { target: menuTarget, props: { menuItems } });
   }
 
   // DISCOUNTS
   const menuDiscountsTarget = document.getElementById('menudiscounts-component');
   const discountDataElement = document.getElementById('menu-discounts');
-  if(menuDiscountsTarget && discountDataElement && !menuDiscountsTarget.dataset.mounted) {
-    
-    const discountItems = JSON.parse(discountDataElement.textContent || '[]');
-
+  const discountItems = readJson<any[] | null>('menu-discounts', null);
+  if (menuDiscountsTarget && discountDataElement && !menuDiscountsTarget.dataset.mounted) {
     menuDiscountsTarget.dataset.mounted = "true";
-    mount(DiscountItems, {
-      target: menuDiscountsTarget,
-      props: { discountItems }
-    });
+    mount(DiscountItems, { target: menuDiscountsTarget, props: { discountItems } });
   }
 
   // COMBOS
